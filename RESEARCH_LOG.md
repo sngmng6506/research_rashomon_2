@@ -20,3 +20,6 @@
 
 ## 2026-12-14 — RD3
 - User: Rashomon set = similar performance on the same data (prediction, anomaly detection), observables include XAI importance and causal relations; built by LLM-WSP from a trained model. Recorded RD3; Q-shift moved to secondary; non-differentiable criteria (AUROC) identified as the method's testable advantage.
+
+## 2026-12-14 — Literature map
+- research/LITERATURE.md. DIVERSE already offers gradient-free, reference-based NN Rashomon exploration with accuracy tolerance; Laberge et al. cover consensus statements at fixed eps; robust counterfactuals cover recourse over the set; one YOLO WSP study found no LLM advantage over a random policy. Not found: LLM-WSP for Rashomon sets; eps-radius of conclusions for NNs; AUROC-defined Rashomon sets of anomaly detectors.
