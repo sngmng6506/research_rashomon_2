@@ -146,6 +146,9 @@ def measure(parent, edited, repaired, f0_concl, X, y, a, L0):
     out["repair_share"] = float(rep_part / (np.abs(d_edit).sum() + rep_part + 1e-12))
     s = nam.direction(repaired, X, a)
     out["flips"] = [nam.key(c) for c in f0_concl if not nam.holds(c, I_rep, s)]
+    order = np.argsort(d_total)
+    out["reliance_from"] = [int(j) for j in order[:2] if d_total[j] < -0.01]
+    out["absorbed_by"] = [int(j) for j in order[::-1][:2] if d_total[j] > 0.01]
     return out
 
 

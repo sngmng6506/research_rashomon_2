@@ -103,7 +103,7 @@ def direction(p, X, a):
     return (Gc * Xc).mean(0)
 
 
-def conclusions(p, X, a, min_share=0.05):
+def conclusions(p, X, a, min_share=0.05, order_min_share=0.0):
     """Conclusions of a reference model to be tested over the Rashomon set:
     pairwise importance orders (all pairs), top-1 feature, and monotone direction
     of each feature with importance share >= min_share."""
@@ -114,7 +114,7 @@ def conclusions(p, X, a, min_share=0.05):
     C = [{"type": "top1", "j": int(np.argmax(I))}]
     for j in range(d):
         for k in range(d):
-            if j < k:
+            if j < k and min(share[j], share[k]) >= order_min_share:
                 hi, lo = (j, k) if I[j] >= I[k] else (k, j)
                 C.append({"type": "order", "hi": hi, "lo": lo})
     for j in range(d):

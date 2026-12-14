@@ -12,7 +12,7 @@ class Ctx:
         self.L0 = nam.mse(f0, self.Xs, self.ys, act)
         self.cap = self.L0 * (1 + cfg["eps_search"])
         self.d, self.h = f0["W"].shape
-        self.concl = nam.conclusions(f0, self.Xs, act, cfg["sign_min_share"])
+        self.concl = nam.conclusions(f0, self.Xs, act, cfg["sign_min_share"], cfg.get("order_min_share", 0.0))
         self.repair_cost = cfg["repair_steps"] + 1
 
     def feasible(self, p):

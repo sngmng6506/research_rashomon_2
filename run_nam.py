@@ -17,6 +17,12 @@ def setup(proto, bench, act, seed):
     d = data.make(bench, seed, proto["n_per_split"])
     f0 = nam.init(rng, data.D, proto["hidden_per_feature"], act)
     nam.train(f0, *d["train"], act, proto["f0_steps"], lr=proto["f0_lr"])
+    if proto.get("set_split", "search") == "train":
+        # NAM2: the set and conclusions live on f0's own training data; finish f0 with
+        # an exact output-layer refit there so the head class cannot beat it.
+        d["search"] = d["train"]
+        from wsp import nam_dsl
+        nam_dsl.repair(f0, *d["train"], act, [], 0, 0.0)
     return d, f0, rng
 
 
@@ -25,10 +31,12 @@ def evaluate(proto, d, f0, act, entries):
     Xs, ys = d["search"]
     Xv, yv = d["val"]
     L0, Lv0 = nam.mse(f0, Xs, ys, act), nam.mse(f0, Xv, yv, act)
-    concl = nam.conclusions(f0, Xs, act, proto["sign_min_share"])
+    concl = nam.conclusions(f0, Xs, act, proto["sign_min_share"], proto.get("order_min_share", 0.0))
     best = {nam.key(c): float("inf") for c in concl}
+    faithful = {nam.key(c): float("inf") for c in concl}
+    tau = proto.get("faithful_repair_share", 1.0)
     n_val_invalid = 0
-    for p, _ in entries:
+    for p, rec in entries:
         if nam.mse(p, Xv, yv, act) > Lv0 * (1 + proto["eps_val"]):
             n_val_invalid += 1
             continue
@@ -38,7 +46,9 @@ def evaluate(proto, d, f0, act, entries):
             if not nam.holds(c, I, s):
                 k = nam.key(c)
                 best[k] = min(best[k], e)
-    return concl, best, n_val_invalid
+                if rec and "effect" in rec and rec["effect"]["repair_share"] <= tau:
+                    faithful[k] = min(faithful[k], e)
+    return concl, best, n_val_invalid, faithful
 
 
 def run_job(args):
@@ -46,7 +56,12 @@ def run_job(args):
     d, f0, rng = setup(proto, bench, act, seed)
     Xs, ys = d["search"]
     hc = nam_oracle.HeadClass(f0, Xs, ys, act)
-    concl = nam.conclusions(f0, Xs, act, proto["sign_min_share"])
+    concl = nam.conclusions(f0, Xs, act, proto["sign_min_share"], proto.get("order_min_share", 0.0))
+    # repair-only baseline: refit without any edit; conclusions it flips are excluded
+    ro = nam.copy(f0)
+    nam_dsl.repair(ro, Xs, ys, act, [], proto.get("repair_steps", 0), proto["repair_lr"])
+    Iro, sro = nam.importance(ro, Xs, act), nam.direction(ro, Xs, act)
+    repair_only = {nam.key(c) for c in concl if not nam.holds(c, Iro, sro)}
     head = {}
     for c in concl:
         e = hc.eps_star(c, proto["eps_search"])
@@ -58,7 +73,7 @@ def run_job(args):
         t0 = time.time()
         entries, stats = nam_methods.METHODS[mspec["fn"]](ctx, proto["budget_passes"])
         wall = time.time() - t0
-        _, best, n_vi = evaluate(proto, d, f0, act, entries)
+        _, best, n_vi, faithful = evaluate(proto, d, f0, act, entries)
         # verification layer for DSL methods: minimize the lowest-eps flipping record per conclusion
         rshare, minlen, min_cost = [], [], 0
         if mspec["fn"].endswith("dsl"):
@@ -80,8 +95,11 @@ def run_job(args):
                                 "summary": nam_dsl.summary(mp if mp else rec["program"], rec["effect"], d["features"])})
         hf = [k for k, v in head.items() if np.isfinite(v)]
         found = [k for k, v in best.items() if np.isfinite(v)]
+        found_ex = [k for k in found if k not in repair_only]
         row = {"bench": bench, "act": act, "seed": seed, "method": mname,
                "n_concl": len(concl), "head_flippable": len(hf), "found": len(found),
+               "repair_only_flips": len(repair_only), "found_excl_repair_only": len(found_ex),
+               "found_faithful": sum(np.isfinite(faithful[k]) and k not in repair_only for k in faithful),
                "found_head_flippable": sum(np.isfinite(best[k]) for k in hf),
                "beyond_head": sum(np.isfinite(best[k]) and not np.isfinite(head[k]) for k in best),
                "le_head": sum(np.isfinite(best[k]) and best[k] <= head[k] + 1e-3 for k in hf),
@@ -95,7 +113,8 @@ def run_job(args):
         for c in concl:
             k = nam.key(c)
             conc_rows.append({"bench": bench, "act": act, "seed": seed, "method": mname, "conclusion": k,
-                              "eps_head": head[k], "eps_found": best[k]})
+                              "eps_head": head[k], "eps_found": best[k], "eps_faithful": faithful[k],
+                              "repair_only_flip": k in repair_only})
     return rows, conc_rows, records
 
 
