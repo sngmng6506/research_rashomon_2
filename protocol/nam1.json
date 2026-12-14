@@ -1,0 +1,95 @@
+{
+  "id": "R15-NAM1",
+  "kind": "development run, no LLM; full-weight and activation edits; conclusion robustness eps*",
+  "benchmarks": [
+    "linear",
+    "nonlinear",
+    "control"
+  ],
+  "activations": [
+    "tanh",
+    "relu"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_per_split": 2000,
+  "hidden_per_feature": 16,
+  "f0_steps": 3000,
+  "f0_lr": 0.01,
+  "data_split_for_set_and_conclusions": "search",
+  "eps_search": 0.08,
+  "eps_val": 0.1,
+  "sign_min_share": 0.05,
+  "budget_passes": 6000,
+  "repair_lr": 0.005,
+  "repair_steps": 0,
+  "qd_k": 5,
+  "qd_tournament": 4,
+  "retrain_max_steps": 2000,
+  "dropout_rates": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "grad_steps": 300,
+  "snap_every": 10,
+  "al_mu": 1.0,
+  "grad_lr": 0.01,
+  "grad_tuning": {
+    "dev_seeds": [
+      99
+    ],
+    "al_mu": [
+      1.0,
+      5.0,
+      20.0
+    ],
+    "grad_lr": [
+      0.003,
+      0.01
+    ],
+    "rule": "choose config maximizing total 'found' over dev jobs; tie -> lower mean median_eps_found; fill al_mu/grad_lr before locking",
+    "result": "dev seed 99 (6 jobs): mu1/lr.01 found 54; mu1/lr.003 51; mu5/lr.003 51; mu5/lr.01 50; mu20/lr.01 48; mu20/lr.003 46 -> chosen mu=1.0, lr=0.01 (results/nam1_dev)"
+  },
+  "minimize_max": 8,
+  "edit_space": "DSL edits all NAM parameters: hidden weights W, biases C, output weights V, per-unit and per-feature activation (tanh, relu, gelu, silu); repair refits untouched features",
+  "reference": "exact eps* of the head-only sub-class (hidden units incl. activations frozen at f0): an upper bound on the NAM eps*, not the search space",
+  "methods": {
+    "random_dsl": {
+      "fn": "random_dsl"
+    },
+    "qd_dsl": {
+      "fn": "qd_dsl"
+    },
+    "qd_dsl_r20": {
+      "fn": "qd_dsl",
+      "cfg": {
+        "repair_steps": 20
+      }
+    },
+    "retrain": {
+      "fn": "retrain"
+    },
+    "dropout": {
+      "fn": "dropout"
+    },
+    "targeted_grad": {
+      "fn": "targeted_grad"
+    }
+  },
+  "metrics": [
+    "per conclusion: eps_found (min eps, floored at 0, among val-valid members flipping it) vs eps_head",
+    "found, found_head_flippable, le_head (eps_found <= eps_head), beyond_head (found where head says robust within eps_search)",
+    "DSL records: repair_share, minimal program length, template summaries"
+  ],
+  "questions": [
+    "N1: do full-weight edits find counterexamples at eps below the head-class bound (le_head, beyond_head)?",
+    "N2: QD vs Random proposer at equal budget on conclusions found",
+    "N3: weak (head refit) vs strong (20 steps) repair: conclusions found vs repair_share",
+    "N4: control benchmark: fewer flippable conclusions than redundant benchmarks",
+    "N5: how do DSL methods compare with a dev-tuned targeted gradient search?"
+  ]
+}

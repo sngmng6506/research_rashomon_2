@@ -95,7 +95,7 @@ class Adam:
 
     def step(self, p, g):
         self.t += 1
-        for k in p:
+        for k in g:  # only parameters that have gradients (skips discrete params)
             gk = np.asarray(g[k], dtype=float)
             m = self.m.get(k, np.zeros_like(gk))
             v = self.v.get(k, np.zeros_like(gk))
