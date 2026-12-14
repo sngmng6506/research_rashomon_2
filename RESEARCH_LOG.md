@@ -28,3 +28,7 @@
 - User: edit target = all weights and activation functions (not only output weights). Added per-unit activations and activation/weight DSL ops; head-only class kept only as exact eps* reference.
 - Gradient comparator tuned on dev seed 99 before locking (mu=1, lr=0.01).
 - Result recorded in research/NAM1_RESULTS.md: setup flaw (f0 not optimal on D) dominates; repair drives most changes; trivial conclusions. NAM2 protocol changes listed.
+
+## 2026-12-14 — NAM2
+- Applied NAM1 fixes; gradient re-tuned on dev seed under new setup. Control now clean, repair-only flips 0.
+- Standard Rashomon exploration (retrain, dropout) misses most conclusion counterexamples; DSL edit search and tuned gradient find almost all head-flippable ones. LLM value on NAMs must be tested on faithfulness/readability, not count or eps.

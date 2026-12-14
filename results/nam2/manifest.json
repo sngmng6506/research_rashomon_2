@@ -1,0 +1,7 @@
+{
+ "protocol_sha256": "7d294f7bf7d73cd234d41100968fbb2d9a3a50f40aeaad4be91428ec1abbb2be",
+ "code_sha256": "ab296f4462d7206c4bc252849d1895c79a72934f4d5f215611232abdeed6e888",
+ "jobs": 18,
+ "wall_s": 1301.9,
+ "tune_grad": false
+}

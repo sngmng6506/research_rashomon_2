@@ -19,7 +19,7 @@ Given a trained model f0, can LLM weight-space programming construct the epsilon
 | C5: proposed index improves a practically meaningful audit decision | proposed | no validated application yet |
 
 ## Immediate next action
-NAM2: fix NAM1 setup (set and conclusions on f0's training split with converged f0; repair-only baseline; conclusions restricted to features with share >= 5%; faithful-record threshold on repair share), then re-run with targeted gradient as main comparator. LLM proposer after NAM2 shows non-trivial counterexamples. See research/NAM1_RESULTS.md.
+LLM pilot on the NAM2 testbed (same protocol, equal budget to Random/QD-DSL): G0 connectivity, G1 valid-program and feasibility rates, then compare faithful-counterexample share, minimal length and intent-effect agreement. Needs API access (R14 runner or endpoint and key supplied by the user). See research/NAM2_RESULTS.md.
 
 ## Blockers
 No code or raw experiment artifact has been imported in this initial documentation commit. Prior R08B–R13 numbers were reported in the preceding research conversation but not independently reproduced here. API calls have not been verified; no confirmed LLM superiority, novelty, or manuscript acceptance claim. Compare official DIVERSE/Dropout implementations and related literature before submission.
