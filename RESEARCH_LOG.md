@@ -11,3 +11,9 @@
 ## 2026-12-14 — RD2 and R15 design
 - User fixed LLM weight modification as the discovery method. Review raised three risks: (1) LLM value not yet separated from a frozen program, (2) DivDis/D-BAT/underspecification already target agree-on-P, disagree-on-Q, (3) E12 full-gradient baseline may be under-tuned (single endpoint at f0, no restarts).
 - Response: primary LLM hypothesis moved from diameter to archive coverage (delta-packing number on prediction and feature-reliance descriptors); all methods share one DSL and repair; QD-DSL (MAP-Elites/novelty search) is the decisive non-LLM control; pair-gradient with restarts added. Kill criterion recorded. No experiment run.
+
+## 2026-12-14 — R15 step 1 executed
+- Implemented wsp/ (numpy MLP, DSL, shared repair, Random/QD-DSL, retrain, dropout, pair/ensemble gradient, T3 head oracle), tests 8/8, oracle recovery 94.8-98.7%.
+- Pre-run change (recorded in protocol): common search margin eps 0.08 after out-of-protocol smoke run.
+- Fixed before locking: gradient snapshot was taken after the optimizer step (recorded unchecked parameters).
+- Result: DSL vs gradient comparison void because the locked gradient comparator was inadequate (below head oracle). QD improves reliance coverage over Random. Control passes. Next: step 1b comparator tuning on disjoint dev seeds, repair-only ablation.

@@ -32,6 +32,8 @@ Modify first affine layer A to A+t(Au)v^T, giving f'(x)=f(x+t u(v^T x)) for the 
 | E11 | 24 MLPs, exact fixed head; rho=.995 audit Q search .76978 vs P search .31990; valid endpoints 6/8 | Q-specific stress test; finite evaluation |
 | E12 | 16 MLPs, 4 activations; covariance 2.45622, full gradient 1.63603, head 1.25585, FiLM gradient .45710, random .31908, dropout .24671 | single high-correlation synthetic setting; simplified FiLM/dropout, not official reproduction |
 | E13 | 4 fresh MLPs, one per activation; chat-LLM-authored two-round program 3.915625 vs covariance 2.286729, full gradient 1.722921, head 1.473998 | exploratory, four samples; same authored program can be frozen as deterministic baseline; no independent LLM attribution |
+| E15 | R15 step 1 (36 jobs, locked protocol): Q-free DSL D_pred 1.06-1.92 vs Q-aware gradient 0.27-0.63; QD beats Random on reliance coverage (9/12, 11/12), not on D_pred; control passes | DSL-vs-gradient comparison void: gradient comparator below head-only oracle (inadequate); see research/R15_STEP1_RESULTS.md |
+| E16 | Diagnostic, seed 99 (exploratory): pair gradient with mu=5-10, 1500 steps reaches D/s 4.9-10.2 vs locked mu=50 0.22-0.37 | search-split feasibility only; motivates step 1b tuning; suggests Q-aware gradient far exceeds Q-free DSL on Q-diameter |
 | E14 | R14 package previously prepared for GBCloud, offline checks reported; external call not verified | local execution pending, source import pending |
 
 ## Literature leads (verify originals, exact titles/years and protocols)
