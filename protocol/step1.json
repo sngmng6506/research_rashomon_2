@@ -1,0 +1,69 @@
+{
+  "id": "R15-step1",
+  "kind": "development run (not confirmatory); no LLM",
+  "benchmarks": [
+    "linear",
+    "nonlinear",
+    "control"
+  ],
+  "activations": [
+    "relu",
+    "tanh",
+    "gelu",
+    "silu"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_per_split": 2000,
+  "hidden_units": 16,
+  "f0_train": {
+    "optimizer": "adam",
+    "lr": 0.01,
+    "steps": 3000,
+    "split": "train"
+  },
+  "eps_rel": 0.1,
+  "eps_search_rel": 0.08,
+  "pre_run_change": "Added common search margin eps_search_rel=0.08 (val eps 0.10) for all methods after an out-of-protocol smoke run (seed 99) showed boundary-hugging gradient candidates failing validation ~50%; only validity counts were inspected.",
+  "feasibility": "search MSE <= (1+eps_rel) * search MSE(f0) during search; final archive re-checked: val MSE <= (1+eps_rel) * val MSE(f0); failures reported",
+  "budget_passes": 6000,
+  "repair_steps": 20,
+  "repair_lr": 0.005,
+  "qd_k": 5,
+  "qd_tournament": 4,
+  "retrain_max_steps": 1500,
+  "dropout_rates": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "grad_steps": 250,
+  "al_mu": 50.0,
+  "grad_lr": 0.01,
+  "grad_init_noise": 0.05,
+  "descriptors": {
+    "T_pred": "predictions on q_test / s, RMS distance",
+    "T_rel": "normalized mean squared input gradient on val, L1 distance"
+  },
+  "delta_pred": [
+    0.05,
+    0.1,
+    0.2,
+    0.4
+  ],
+  "delta_rel": [
+    0.1,
+    0.2,
+    0.4
+  ],
+  "reference": "exact head-only T3 diameter on f0 hidden features (search split vs q_test), reported where G_P is nonsingular",
+  "questions": [
+    "S1: does the Q-free QD-DSL proposer cover more than Random-DSL at equal budget?",
+    "S2: how do Q-free DSL methods compare with Q-aware gradient search on Q-diameter and coverage?",
+    "S3: does the no-redundancy control yield small Q-coverage for every method?",
+    "S4: what fraction of DSL proposals survive repair (sizes the LLM budget)?"
+  ]
+}
