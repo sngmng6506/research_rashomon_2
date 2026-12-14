@@ -1,0 +1,9 @@
+# Research log (append-only)
+
+## 2026-12-14 — Initial handoff into research_rashomon_2
+- RD1: User clarified the goal: satisfy a predictive loss constraint, discover maximally diverse functions, and derive a model-choice stability index. WSP is an exploration tool. Avoid restricting the approach to ReLU or a predetermined optimizer.
+- T1–T6 retained as scoped derivations; E08B–E13 recorded as conversation-reported exploratory results. No independent replay or claim promotion performed.
+- Key negative findings: R08B reversal frequency missed prespecified gate; R08C global bound failed; R09 high-order feedback did not improve diameter; R10 near-null search found less diversity than random at fixed perturbation scale. Keep these in the evidence register.
+- R11 motivates separate predictive and audit distributions; R12 supplies strong architecture-agnostic covariance baseline; R13 chat-authored program motivates actual API pilot but does not isolate LLM benefit.
+- R14 handoff: gpt-oss-120b using OpenAI-compatible GBCloud endpoint. Prior runner supplied separately as wsp_r14_gbcloud.zip, not yet imported here. Actual API connectivity and LLM runs not confirmed. Windows launch error concerned running from wrong directory and interpreter/dependency setup; do not interpret as API failure.
+- Next: verify source, lock the protocol, run the actual API pilot and preserve raw records. No new experiments run during this repository initialization.

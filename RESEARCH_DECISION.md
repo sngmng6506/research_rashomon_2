@@ -1,0 +1,24 @@
+# Research decisions
+
+## RD1 — Establish separate research track (2026-12-14)
+User-approved direction: find diverse functions satisfying the predictive-loss constraint and propose a stability/robustness index based on their functional diversity. LLM-WSP is the discovery mechanism, not the objective. This supersedes the narrower proposals to optimize local Jacobian directions, first-order cancellation or ReLU activation-boundary crossings. Keep those results as mathematical evidence, not hard constraints.
+
+## Definitions
+Let F be the declared hypothesis class (initially all realizable functions of a fixed MLP architecture), f0 a pretrained reference, and P the predictive distribution.
+
+R_epsilon^P(f0) = { f in F : L_P(f) <= L_P(f0) + epsilon }.
+
+The reference need not be optimal. Do not change architectures or loss caps across methods without declaring a different experiment. For a prespecified observable T and distance d_Q:
+
+D_T(epsilon) = sup_{f,g in R_epsilon^P} d_Q(T(f),T(g)).
+R_T(epsilon) = s / (s + D_T(epsilon)), for a fixed s > 0.
+
+For prediction use T(f)=f, d_Q(f,g)=sqrt(E_Q[(f(X)-g(X))^2]); s may be a fixed predictive scale such as training-label standard deviation (nonzero). For XAI use a prespecified explanation functional and meaningful distance, not arbitrary post-hoc choice. Q must reflect a declared audit question; decorrelation is a stress test, not automatically a causal or realistic shift.
+
+Report diameter itself and the full D(epsilon) curve; inverse-diameter index is a candidate monotone transformation, not by itself a novelty claim. Optional integrated index over a fixed epsilon interval is secondary. A single extreme pair suffices for diameter, so distinguish diameter discovery from coverage of the full set. Do not call average pairwise distance a guaranteed lower bound on full-set average.
+
+## Method
+Same pretrained model and budget per method. Compare Vanilla WSP, evidence-guided WSP, frozen R13 program, covariance rerouting, full-weight constrained gradient, exact head where feasible, and stronger numerical/official Rashomon comparators. The agent may generate programs using covariance, residuals, architecture, finite changes, prior candidates and failures. Preserve candidate loss feasibility and archive diversity; evaluate on independently held-out data. Report compute/API/token usage and all invalid proposals.
+
+## Falsification
+If frozen numerical search achieves comparable discovery under comparable budgets, no independent LLM advantage is established. If audit-distribution dependence makes the metric scientifically uninformative, narrow the claim rather than selecting favorable Q after results. Novelty must exceed existing model reliance, predictive multiplicity and Rashomon exploration work. A discovery of instability is not certification of stability.

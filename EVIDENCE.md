@@ -1,0 +1,38 @@
+# Evidence register
+
+All entries below are handoff records. Derived results require independent review; prior numerical results are conversation-reported exploratory findings, not verified raw evidence in this repository. Preserve all unfavorable results.
+
+## T1 — Monotone discovery bound
+For a nonempty feasible archive A contained in R_epsilon, D_hat = diam(A) <= D*. With s > 0, R_hat = s/(s+D_hat) >= R* = s/(s+D*). For finite D*, difference = s(D*-D_hat)/[(s+D_hat)(s+D*)]. The inequality assumes actual feasibility in the declared population or exact empirical set. A held-out finite sample does not guarantee population feasibility. Adding feasible candidates cannot reduce archive diameter. A small diameter is insufficient evidence of true stability without upper bounds on missing functions.
+
+## T2 — MSE same-distribution ceiling
+For m(X)=E[Y|X], L_P(f)-L_P(m)=||f-m||_P^2. Hence D_P(epsilon) <= 2 sqrt(L_P(f0)-L_P(m)+epsilon). Equality when the class contains antipodal boundary points of this ball. In a sufficiently rich class the diameter then measures loss slack rather than structural differences. Do not assume f0=m. For fixed linear feature space, recenter at least squares optimum and use its own residual loss.
+
+## T3 — Exact two-distribution linear oracle
+For f_beta=beta^T phi(X), positive-definite G_P=E_P[phi phi^T] and G_Q=E_Q[phi phi^T], let r^2=L_P(f0)-L_P,min+epsilon (reference in fixed linear class). Then
+D_PQ=2r sqrt(lambda_max(G_P^(-1/2) G_Q G_P^(-1/2))).
+For r>0, D_P=2r. If G_P singular, unbounded diameter occurs when a null direction of G_P has positive G_Q norm and weights are unrestricted; otherwise restrict to quotient/range. Example: standardized two correlated features, true y=x1, Q independent, gives D_PQ/D_P=(1-rho)^(-1/2) for rho>=0. This is classical generalized eigenvalue geometry, not a novelty claim.
+
+## T4 — Conditional feature-space obstruction
+If all candidates factor through fixed A x, then predictions are invariant along ker(A). This applies to downstream modifications, not arbitrary input transformations. In one-dimensional bottleneck f=g(a^T x+b), normalized squared-gradient importance equals a_j^2/sum a_k^2 whenever total importance is positive. Fixing a prevents relative importance changes. Full-column-rank architectures do not have this kernel obstruction. A local Jacobian tangent-space limitation is not a global reachability result.
+
+## T5 — Limits of local high-order search
+If a C^2 finite-output map F has constant Jacobian rank near W and v is in ker(J), there is a local constant-F curve tangent to v. Differentiating twice yields H[v,v] in im(J). Thus exact first-order cancellation does not create a second-order component orthogonal to the full tangent space under these assumptions. Rank changes, activation transitions and finite nonlinear modifications are distinct cases.
+
+## T6 — Architecture-agnostic rerouting
+Modify first affine layer A to A+t(Au)v^T, giving f'(x)=f(x+t u(v^T x)) for the unchanged downstream network. If f is K-Lipschitz and u unit, E_P[(f'-f)^2] <= K^2 t^2 E_P[(v^T X)^2]. A low-variance direction can be cheaply modified in P yet matter in Q. Actual loss must be checked; no general guarantee of Q diversity.
+
+## Prior experiments (reported, not independently checked)
+| ID | Finding | Interpretation / limit |
+|---|---|---|
+| E08B | 36 bottleneck and 12 wide MLPs; at rho=.995 importance reversal in 8/12, below prespecified 9/12 | scoped bottleneck obstruction; not general MLP proof |
+| E08C | 16 full-rank MLPs; local independent FiLM tangent residual averaged 38.42% in chosen directions; global bound certified 0/16 | local only; no official DIVERSE reproduction |
+| E09 | 16 MLPs; high-order coupled search diameter .27865 vs additive .28066, 0/16 improved | negative result; do not claim higher-order advantage |
+| E10 | 16 MLPs; near-null .09547, null .03832, random .27365 | fixed perturbation grid; no general null-space superiority |
+| E11 | 24 MLPs, exact fixed head; rho=.995 audit Q search .76978 vs P search .31990; valid endpoints 6/8 | Q-specific stress test; finite evaluation |
+| E12 | 16 MLPs, 4 activations; covariance 2.45622, full gradient 1.63603, head 1.25585, FiLM gradient .45710, random .31908, dropout .24671 | single high-correlation synthetic setting; simplified FiLM/dropout, not official reproduction |
+| E13 | 4 fresh MLPs, one per activation; chat-LLM-authored two-round program 3.915625 vs covariance 2.286729, full gradient 1.722921, head 1.473998 | exploratory, four samples; same authored program can be frozen as deterministic baseline; no independent LLM attribution |
+| E14 | R14 package previously prepared for GBCloud, offline checks reported; external call not verified | local execution pending, source import pending |
+
+## Literature leads (verify originals, exact titles/years and protocols)
+Model Class Reliance (Fisher et al.), Predictive Multiplicity (Marx et al.), Dropout Rashomon, DIVERSE, weight-space programming. Review existing Rashomon metrics, shift-aware ambiguity, and model uncertainty before claiming novelty. Do not infer novelty from this list.
