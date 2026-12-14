@@ -3,6 +3,9 @@
 ## RD1 — Establish separate research track (2026-12-14)
 User-approved direction: find diverse functions satisfying the predictive-loss constraint and propose a stability/robustness index based on their functional diversity. LLM-WSP is the discovery mechanism, not the objective. This supersedes the narrower proposals to optimize local Jacobian directions, first-order cancellation or ReLU activation-boundary crossings. Keep those results as mathematical evidence, not hard constraints.
 
+## RD2 — LLM weight modification is the discovery method (2026-12-14)
+User decision: diverse near-optimal models are discovered by LLM-proposed weight modifications. C4 stays a central claim and is tested, not assumed. Primary LLM hypothesis is archive coverage (number of mutually distinct feasible mechanisms at equal evaluation budget), not diameter alone. Decisive control: identical edit DSL and repair with a non-LLM quality-diversity proposer. Design: research/R15_LLM_WSP_DESIGN.md.
+
 ## Definitions
 Let F be the declared hypothesis class (initially all realizable functions of a fixed MLP architecture), f0 a pretrained reference, and P the predictive distribution.
 

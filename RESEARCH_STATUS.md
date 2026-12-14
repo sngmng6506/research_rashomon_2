@@ -15,11 +15,11 @@ Can adaptive LLM weight-space programming discover more functionally distinct, n
 | C1: a valid discovered subset underestimates true diameter and overestimates inverse-diameter stability | testing; derived, independent review pending | T1 |
 | C2: same-distribution MSE diameter can be uninformative about structural variation | testing; derived under conditions | T2 |
 | C3: cross-distribution audits can expose otherwise hidden behavior differences | testing | T3, E11, E12 |
-| C4: adaptive LLM search adds value over frozen strong numerical programs | proposed | E13 exploratory only |
+| C4: LLM weight modification covers more distinct feasible mechanisms than non-LLM search with the same edit DSL, repair and budget (RD2) | proposed; primary | E13 exploratory only; R15 design |
 | C5: proposed index improves a practically meaningful audit decision | proposed | no validated application yet |
 
 ## Immediate next action
-R14: real API pilot using gpt-oss-120b, initially one ReLU model, then Tanh/GELU/SiLU. Import and check the original R14 runner before executing from this repository. Test connectivity and evaluator separately, preserve all responses and failures. See research/R14_EXPERIMENT_PLAN.md. Follow with locked new-seed replication and a non-linear redundancy benchmark, not further ReLU-only optimizer development.
+R15 step 1 (local, no API): implement edit DSL, shared repair, Random-DSL, QD-DSL and gradient comparators on benchmarks 1-3; check oracle recovery. In parallel import the R14 runner and pass G0 (ping, self-test). Then G1/G2 per research/R15_LLM_WSP_DESIGN.md.
 
 ## Blockers
 No code or raw experiment artifact has been imported in this initial documentation commit. Prior R08B–R13 numbers were reported in the preceding research conversation but not independently reproduced here. API calls have not been verified; no confirmed LLM superiority, novelty, or manuscript acceptance claim. Compare official DIVERSE/Dropout implementations and related literature before submission.
