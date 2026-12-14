@@ -19,7 +19,7 @@ Given a trained model f0, can LLM weight-space programming construct the epsilon
 | C5: proposed index improves a practically meaningful audit decision | proposed | no validated application yet |
 
 ## Immediate next action
-R15 step 1b under RD3: primary metrics become validity, feature-importance coverage/range and per-sample prediction range on the same distribution; comparators are Q-free (QD-DSL, retrain, dropout, repair-only, importance-diversity gradient); Q-aware gradient kept as reference after tuning on dev seeds. Then step 2: anomaly-detection AUROC as the set criterion. R14 runner import and G0 in parallel.
+NAM2: fix NAM1 setup (set and conclusions on f0's training split with converged f0; repair-only baseline; conclusions restricted to features with share >= 5%; faithful-record threshold on repair share), then re-run with targeted gradient as main comparator. LLM proposer after NAM2 shows non-trivial counterexamples. See research/NAM1_RESULTS.md.
 
 ## Blockers
 No code or raw experiment artifact has been imported in this initial documentation commit. Prior R08B–R13 numbers were reported in the preceding research conversation but not independently reproduced here. API calls have not been verified; no confirmed LLM superiority, novelty, or manuscript acceptance claim. Compare official DIVERSE/Dropout implementations and related literature before submission.

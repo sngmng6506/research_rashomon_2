@@ -23,3 +23,8 @@
 
 ## 2026-12-14 — Literature map
 - research/LITERATURE.md. DIVERSE already offers gradient-free, reference-based NN Rashomon exploration with accuracy tolerance; Laberge et al. cover consensus statements at fixed eps; robust counterfactuals cover recourse over the set; one YOLO WSP study found no LLM advantage over a random policy. Not found: LLM-WSP for Rashomon sets; eps-radius of conclusions for NNs; AUROC-defined Rashomon sets of anomaly detectors.
+
+## 2026-12-14 — NAM1
+- User: edit target = all weights and activation functions (not only output weights). Added per-unit activations and activation/weight DSL ops; head-only class kept only as exact eps* reference.
+- Gradient comparator tuned on dev seed 99 before locking (mu=1, lr=0.01).
+- Result recorded in research/NAM1_RESULTS.md: setup flaw (f0 not optimal on D) dominates; repair drives most changes; trivial conclusions. NAM2 protocol changes listed.

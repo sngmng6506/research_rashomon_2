@@ -34,6 +34,7 @@ Modify first affine layer A to A+t(Au)v^T, giving f'(x)=f(x+t u(v^T x)) for the 
 | E13 | 4 fresh MLPs, one per activation; chat-LLM-authored two-round program 3.915625 vs covariance 2.286729, full gradient 1.722921, head 1.473998 | exploratory, four samples; same authored program can be frozen as deterministic baseline; no independent LLM attribution |
 | E15 | R15 step 1 (36 jobs, locked protocol): Q-free DSL D_pred 1.06-1.92 vs Q-aware gradient 0.27-0.63; QD beats Random on reliance coverage (9/12, 11/12), not on D_pred; control passes | DSL-vs-gradient comparison void: gradient comparator below head-only oracle (inadequate); see research/R15_STEP1_RESULTS.md |
 | E16 | Diagnostic, seed 99 (exploratory): pair gradient with mu=5-10, 1500 steps reaches D/s 4.9-10.2 vs locked mu=50 0.22-0.37 | search-split feasibility only; motivates step 1b tuning; suggests Q-aware gradient far exceeds Q-free DSL on Q-diameter |
+| E17 | NAM1 (18 jobs, locked): DSL/targeted gradient flip ~16 conclusions vs retrain/dropout ~4-5 on nonlinear redundancy; QD = Random; no method below head-class bound | setup-dominated: f0 not optimal on D (repair-only lowers loss 6%, flips 28/352), repair share 0.6-0.9, half of conclusions trivial; see research/NAM1_RESULTS.md |
 | E14 | R14 package previously prepared for GBCloud, offline checks reported; external call not verified | local execution pending, source import pending |
 
 ## Literature leads (verify originals, exact titles/years and protocols)
