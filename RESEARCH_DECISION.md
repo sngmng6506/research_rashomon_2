@@ -6,6 +6,15 @@ User-approved direction: find diverse functions satisfying the predictive-loss c
 ## RD2 — LLM weight modification is the discovery method (2026-12-14)
 User decision: diverse near-optimal models are discovered by LLM-proposed weight modifications. C4 stays a central claim and is tested, not assumed. Primary LLM hypothesis is archive coverage (number of mutually distinct feasible mechanisms at equal evaluation budget), not diameter alone. Decisive control: identical edit DSL and repair with a non-LLM quality-diversity proposer. Design: research/R15_LLM_WSP_DESIGN.md.
 
+## RD3 — Rashomon set on the same data; performance criterion and observable separated (2026-12-14)
+User clarification: the goal is to construct, from an already trained f0, the set of models whose performance on the same data is within epsilon of f0, using LLM weight-space programming. Performance improvement is not a goal.
+- Set-defining criterion M (same data, held-out check): predictive performance (MSE/accuracy) first, then anomaly-detection performance (AUROC). R = {f : M(f) >= M(f0) - epsilon} (or loss <= loss(f0) + epsilon).
+- Observables T measured within the set: per-sample predictions / anomaly-score ranking, XAI feature importance, model-implied effects (change of output under intervention on a feature; not identified causal effects).
+- Q-shift diameter (RD1/R15) becomes a secondary analysis, not the primary target. Q-aware gradient search becomes a reference, not a primary comparator.
+- Method argument to test: LLM/DSL search needs only evaluations of M, so non-differentiable criteria (AUROC) can define the set directly; gradient methods need a surrogate.
+- Order: (1) regression MSE x feature importance, (2) anomaly AUROC x score ranking and importance, (3) model-implied effect ranges.
+Interpretation recorded by Claude: feature importance and causal relations are observables, not set-defining constraints; revise if the user intends otherwise.
+
 ## Definitions
 Let F be the declared hypothesis class (initially all realizable functions of a fixed MLP architecture), f0 a pretrained reference, and P the predictive distribution.
 

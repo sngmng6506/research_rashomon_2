@@ -17,3 +17,6 @@
 - Pre-run change (recorded in protocol): common search margin eps 0.08 after out-of-protocol smoke run.
 - Fixed before locking: gradient snapshot was taken after the optimizer step (recorded unchecked parameters).
 - Result: DSL vs gradient comparison void because the locked gradient comparator was inadequate (below head oracle). QD improves reliance coverage over Random. Control passes. Next: step 1b comparator tuning on disjoint dev seeds, repair-only ablation.
+
+## 2026-12-14 — RD3
+- User: Rashomon set = similar performance on the same data (prediction, anomaly detection), observables include XAI importance and causal relations; built by LLM-WSP from a trained model. Recorded RD3; Q-shift moved to secondary; non-differentiable criteria (AUROC) identified as the method's testable advantage.

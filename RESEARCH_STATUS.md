@@ -1,7 +1,7 @@
 # Research status — 2026-12-14
 
-## Q1 (active)
-Can adaptive LLM weight-space programming discover more functionally distinct, near-optimal models than strong numerical search, thereby revealing model-choice instability that finite conventional searches miss?
+## Q1 (active, RD3)
+Given a trained model f0, can LLM weight-space programming construct the epsilon-Rashomon set on the same data (prediction or anomaly-detection performance) more completely than existing Rashomon exploration, as measured by the spread of predictions, feature importance and model-implied effects within the set? Q-shift diameter is secondary.
 
 ## Scope
 - Start with small, already-trained MLPs; regression first. Classification/anomaly detection and XAI are subsequent tasks, DML optional only with justified use case.
@@ -19,7 +19,7 @@ Can adaptive LLM weight-space programming discover more functionally distinct, n
 | C5: proposed index improves a practically meaningful audit decision | proposed | no validated application yet |
 
 ## Immediate next action
-R15 step 1b: tune gradient comparators on dev seeds disjoint from evaluation (accept only if head-only variant recovers >= 95% of head oracle), add repair-only ablation and exact-head row, then re-run with a new locked protocol. Step 1 results: research/R15_STEP1_RESULTS.md (DSL-vs-gradient void). LLM pilot waits for an adequate comparator; R14 runner import and G0 can proceed in parallel.
+R15 step 1b under RD3: primary metrics become validity, feature-importance coverage/range and per-sample prediction range on the same distribution; comparators are Q-free (QD-DSL, retrain, dropout, repair-only, importance-diversity gradient); Q-aware gradient kept as reference after tuning on dev seeds. Then step 2: anomaly-detection AUROC as the set criterion. R14 runner import and G0 in parallel.
 
 ## Blockers
 No code or raw experiment artifact has been imported in this initial documentation commit. Prior R08B–R13 numbers were reported in the preceding research conversation but not independently reproduced here. API calls have not been verified; no confirmed LLM superiority, novelty, or manuscript acceptance claim. Compare official DIVERSE/Dropout implementations and related literature before submission.
