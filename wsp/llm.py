@@ -137,7 +137,8 @@ Conclusions of the reference model (break the unbroken ones; lower loss increase
 {chr(10).join(concl_lines)}
 Key format: top1:j = feature j has the largest importance; order:a>b = importance(a) >= importance(b); sign:j+ / sign:j- = monotone direction of feature j.
 
-Command language (a program is a list of 1..{nam_dsl.MAX_LEN} commands; feature and unit indices are integers):
+Command language (a program is a list of 1..{nam_dsl.MAX_LEN} commands; feature and unit indices are integers).
+Each command is a JSON object whose key "op" names the command, e.g. {{"op": "flatten", "feature": 1}} or {{"op": "scale_shape", "feature": 2, "factor": 0.5}}. Any other key name or extra key makes the program invalid.
 {ops}
 
 Archive members you may edit (choose "parent"):

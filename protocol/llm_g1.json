@@ -64,9 +64,9 @@
       "cfg": {
         "llm": {
           "k": 8,
-          "model": "openai/gpt-oss-120b",
-          "max_tokens": 4000,
-          "temperature": 0.7,
+          "model": "anthropic/claude-sonnet-5.5",
+          "max_tokens": 6000,
+          "temperature": 1.0,
           "reasoning_effort": "low",
           "mask_names": true
         }
@@ -99,10 +99,12 @@
   "faithful_repair_share": 0.5,
   "llm": {
     "k": 8,
-    "model": "openai/gpt-oss-120b",
-    "max_tokens": 4000,
-    "temperature": 0.7,
+    "model": "anthropic/claude-sonnet-5.5",
+    "max_tokens": 6000,
+    "temperature": 1.0,
     "reasoning_effort": "low"
   },
-  "note_names": "Synthetic feature names reveal the generating process (e.g. '2 tanh(z1)'); llm_masked hides names and keeps only P-side correlations, so llm_named vs llm_masked measures the value of names."
+  "note_names": "Synthetic feature names reveal the generating process (e.g. '2 tanh(z1)'); llm_masked hides names and keeps only P-side correlations, so llm_named vs llm_masked measures the value of names.",
+  "llm_model_change": "User switched the LLM from openai/gpt-oss-120b to anthropic/claude-sonnet-5.5 before any pilot result; temperature 1.0 (required with reasoning on Anthropic models).",
+  "pre_run_change": "Smoke run on out-of-protocol seed 99 showed the first Sonnet batch used key 'cmd' instead of 'op' (8 invalid); added an explicit command-format example to the prompt; re-check gave 0 invalid. Only validity counts were inspected."
 }
