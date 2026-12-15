@@ -1,0 +1,54 @@
+{
+  "id": "R16-EVO-1",
+  "kind": "FunSearch evolution of propose(state, rng); RD5 no repair; RD6 pass/fail feedback only",
+  "n_per_split": 2000,
+  "hidden_per_feature": 16,
+  "f0_steps": 6000,
+  "f0_lr": 0.01,
+  "eps_search": 0.08,
+  "sign_min_share": 0.05,
+  "order_min_share": 0.05,
+  "budget_passes": 600,
+  "evolution": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      100,
+      101,
+      102
+    ]
+  },
+  "selection": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      200,
+      201,
+      202
+    ]
+  },
+  "islands": 4,
+  "temperature_db": 0.05,
+  "samples": 300,
+  "reset_every": 60,
+  "eval_timeout": 300,
+  "seed": 0,
+  "llm": {
+    "model": "deepseek-v4-flash",
+    "max_tokens": 8000,
+    "temperature": 1.0,
+    "timeout": 300
+  },
+  "score": "mean over instances of sum over broken conclusions of (1 - eps/eps_search) / number of conclusions, on the search split",
+  "test_protocol": "to be locked before any test run: nonlinear seeds 0-9; linear, control, triple benchmarks seeds 0-9; comparators seed (Random-DSL), QD-DSL, HAND_HEURISTIC, data-fitting references"
+}

@@ -45,3 +45,7 @@
 
 ## 2026-12-15 — RD5
 - User: repair is cheating (fits weights to data); final scoring only on test. Removed repair from the method, added direct compensation ops and repair_mode=none; dev check shows pure edit search is hard (Random 1.5 / QD 1.7 vs repair 8.8 of 9.8). R16 design amended (data roles, score without faithfulness term, comparators split by condition).
+
+## 2026-12-15 — RD6 and R16 implementation
+- RD6: strategy sees weights, conclusions, DSL and per-candidate pass/fail + flips only; data only as a test.
+- Implemented wsp/strategy.py (sandboxed strategy execution: AST whitelist, restricted numpy proxy, child process with CPU/memory limits; skeleton without repair; State without data), HAND_HEURISTIC (weights-only, written before any test result), wsp/funsearch.py (islands, best-shot prompting, resets, overlapped evaluation), run_funsearch.py, tests/test_strategy.py. Mock evolution runs end to end (seed score 0.052 on evolution instances).
