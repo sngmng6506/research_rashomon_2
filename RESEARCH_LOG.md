@@ -50,3 +50,7 @@
 - RD6: strategy sees weights, conclusions, DSL and per-candidate pass/fail + flips only; data only as a test.
 - Implemented wsp/strategy.py (sandboxed strategy execution: AST whitelist, restricted numpy proxy, child process with CPU/memory limits; skeleton without repair; State without data), HAND_HEURISTIC (weights-only, written before any test result), wsp/funsearch.py (islands, best-shot prompting, resets, overlapped evaluation), run_funsearch.py, tests/test_strategy.py. Mock evolution runs end to end (seed score 0.052 on evolution instances).
 - R16 evolution run 1 stopped after 46 samples (kept as results/r16_evo_run1_rng_bug): 16/41 executed strategies crashed on every call because the RNG facade lacked numpy-Generator features (choice size/p, shuffle). Extended the facade and documented it in the prompt; 13/16 crashed programs run after the fix. Restarted evolution from scratch; no test data had been touched.
+
+## 2026-12-15 — R16 results
+- Evolution stopped at 237/300 (GBCloud daily quota). Fixed run_nam benchmark registry for 'triple' (appended; existing seeds unchanged) and reran the test; in-distribution numbers reproduced exactly.
+- All locked gates F1-F4 pass. Evolved strategy = gentle paired rescaling + accumulation on accepted candidates + history reuse. See research/R16_RESULTS.md.

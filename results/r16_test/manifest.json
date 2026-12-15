@@ -1,0 +1,10 @@
+{
+ "protocol_sha256": "c721d707a18bf3cc14379719a056f0f898a4b02db9e249024bda1b2bcf3913c1",
+ "chosen": {
+  "id": "90f5a5dd30",
+  "evo_score": 0.11462549969118907,
+  "selection_score": 0.22491326158276018,
+  "status": "ok"
+ },
+ "chosen_sha1": "90f5a5dd303151b325a561e49580600aaf2e8b00"
+}
