@@ -31,6 +31,7 @@ class OpenRouter:
             body["reasoning"] = {"effort": self.effort}
         req = urllib.request.Request(self.base + "/chat/completions", data=json.dumps(body).encode(),
                                      headers={"Authorization": "Bearer " + self.key,
+                                              "User-Agent": "research-rashomon-2/1.0",
                                               "Content-Type": "application/json"})
         self.calls += 1
         t0 = time.time()

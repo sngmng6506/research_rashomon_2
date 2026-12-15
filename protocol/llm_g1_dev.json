@@ -105,5 +105,6 @@
     "reasoning_effort": null
   },
   "note_names": "Synthetic feature names reveal the generating process (e.g. '2 tanh(z1)'); llm_masked hides names and keeps only P-side correlations, so llm_named vs llm_masked measures the value of names.",
-  "endpoint": "OpenAI-compatible; set LLM_BASE_URL and LLM_API_KEY in the environment (GBCloud). Model id to be confirmed from the provider's /models list."
+  "endpoint": "GBCloud OpenAI-compatible base https://api.gbcloud.ai/v1 (also served at open.hasa.re.kr/v1); model id deepseek-v4-flash confirmed from /models",
+  "pre_run_change": "Smoke run (seed 99): Cloudflare 1010 rejected the default Python User-Agent; client now sends an explicit User-Agent. 0 invalid programs after the fix; only validity counts inspected."
 }
