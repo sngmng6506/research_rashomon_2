@@ -20,10 +20,16 @@ def instances(proto, spec):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--protocol", required=True); ap.add_argument("--evo", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--protocol", required=True); ap.add_argument("--evo"); ap.add_argument("--out", required=True)
+    ap.add_argument("--strategy", help="frozen strategy file: skip selection")
     a = ap.parse_args()
     raw = open(a.protocol, "rb").read(); proto = json.loads(raw)
     os.makedirs(a.out, exist_ok=True)
+    if a.strategy:
+        src = open(a.strategy).read()
+        chosen = {"id": "frozen:" + a.strategy}
+        test_and_save(proto, raw, src, chosen, a.out)
+        return
     # 1) selection: top-k distinct programs by evolution score, re-scored on selection seeds (search split)
     progs = [json.loads(l) for l in open(os.path.join(a.evo, "programs.jsonl"))]
     progs = [p for p in progs if p.get("status") == "ok"]
@@ -43,6 +49,10 @@ def main():
     src = next(p["src"] for p in cands if p["id"] == chosen["id"])
     open(os.path.join(a.out, "chosen_strategy.py"), "w").write(src)
     json.dump(sel, open(os.path.join(a.out, "selection.json"), "w"), indent=1)
+    test_and_save(proto, raw, src, chosen, a.out)
+
+
+def test_and_save(proto, raw, src, chosen, out):
     # 2) test: frozen strategies, test-split scoring
     methods = {"evolved": src, "seed_random": strategy.SEED_STRATEGY, "qd": strategy.QD_STRATEGY,
                "hand": strategy.HAND_HEURISTIC}
@@ -58,9 +68,9 @@ def main():
                              "search_passed": f["search_passed"], "test_valid_members": f["test_valid_members"],
                              "proposals": r["proposals"], "invalid": r["invalid"], "errors": r["errors"]})
             print("test", split_name, m, round(np.mean([r["test_score"] for r in rows if r["method"] == m and r["split"] == split_name]), 4), flush=True)
-    json.dump(rows, open(os.path.join(a.out, "test_rows.json"), "w"))
+    json.dump(rows, open(os.path.join(out, "test_rows.json"), "w"))
     json.dump({"protocol_sha256": hashlib.sha256(raw).hexdigest(), "chosen": chosen,
-               "chosen_sha1": hashlib.sha1(src.encode()).hexdigest()}, open(os.path.join(a.out, "manifest.json"), "w"), indent=1)
+               "chosen_sha1": hashlib.sha1(src.encode()).hexdigest()}, open(os.path.join(out, "manifest.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":

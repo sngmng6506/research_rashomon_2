@@ -1,0 +1,152 @@
+{
+  "id": "R16-TEST-EXT",
+  "kind": "fresh test seeds for the frozen R16-EVO-1 strategy (results/r16_test/chosen_strategy.py, sha1 in results/r16_test/manifest.json); no selection step; locked before running",
+  "n_per_split": 2000,
+  "hidden_per_feature": 16,
+  "f0_steps": 6000,
+  "f0_lr": 0.01,
+  "eps_search": 0.08,
+  "sign_min_share": 0.05,
+  "order_min_share": 0.05,
+  "budget_passes": 600,
+  "evolution": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      100,
+      101,
+      102
+    ]
+  },
+  "selection": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      200,
+      201,
+      202
+    ]
+  },
+  "eval_timeout": 300,
+  "seed": 0,
+  "test_split": "val",
+  "test_split_note": "data.make has no split named 'test'; the untouched 'val' split serves as the R16 test split. The search split gives the strategy its pass/fail feedback; the test split is used only by final_metrics.",
+  "selection_top_k": 8,
+  "test": {
+    "in_distribution": {
+      "benchmarks": [
+        "nonlinear"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "transfer": {
+      "benchmarks": [
+        "linear",
+        "triple"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    },
+    "control": {
+      "benchmarks": [
+        "control"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ]
+    }
+  },
+  "comparators": {
+    "seed_random": "SEED_STRATEGY",
+    "qd": "QD_STRATEGY (weights-only novelty)",
+    "hand": "HAND_HEURISTIC"
+  },
+  "gates": {
+    "F2": "in_distribution (40 instances, paired): evolved beats qd and hand in >= 28/40 and the paired mean difference 95% bootstrap CI > 0",
+    "F3": "transfer: evolved mean >= qd mean - 0.01 on linear and triple",
+    "F4": "control: evolved mean test_found <= 0.5"
+  },
+  "evolution_protocol": "protocol/r16_evo.json"
+}
