@@ -2,7 +2,6 @@
   "id": "R15-LLM-G1-dev",
   "kind": "development pilot with a cheap model; same design as llm_g1",
   "benchmarks": [
-    "linear",
     "nonlinear"
   ],
   "activations": [
@@ -106,5 +105,6 @@
   },
   "note_names": "Synthetic feature names reveal the generating process (e.g. '2 tanh(z1)'); llm_masked hides names and keeps only P-side correlations, so llm_named vs llm_masked measures the value of names.",
   "endpoint": "GBCloud OpenAI-compatible base https://api.gbcloud.ai/v1 (also served at open.hasa.re.kr/v1); model id deepseek-v4-flash confirmed from /models",
-  "pre_run_change": "Smoke run (seed 99): Cloudflare 1010 rejected the default Python User-Agent; client now sends an explicit User-Agent. 0 invalid programs after the fix; only validity counts inspected."
+  "pre_run_change": "Smoke run (seed 99): Cloudflare 1010 rejected the default Python User-Agent; client now sends an explicit User-Agent. 0 invalid programs after the fix; only validity counts inspected.",
+  "pre_run_change_2": "First full launch failed: GBCloud allows one concurrent request per key and blocks repeat violators (403 security_policy_blocked); 4 parallel jobs produced 99/111 errors and no usable results. Fix: global file lock (one in-flight call), long backoff on blocks, error bodies logged. Scope reduced to the nonlinear benchmark (linear has ~3 flippable conclusions per job and cannot separate methods, per the Sonnet partial run)."
 }

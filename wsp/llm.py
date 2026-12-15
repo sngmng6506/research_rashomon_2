@@ -6,7 +6,7 @@ measured feedback). It returns edit programs with a declared intent. Programs ar
 validated by the DSL; nothing it writes is executed as code. The API key is read
 from the environment and never logged.
 """
-import json, os, re, time, urllib.request
+import fcntl, json, os, re, time, urllib.error, urllib.request
 import numpy as np
 from . import nam, nam_dsl
 
@@ -36,15 +36,26 @@ class OpenRouter:
         self.calls += 1
         t0 = time.time()
         text, err, usage = None, None, {}
-        for attempt in range(3):
-            try:
-                r = json.load(urllib.request.urlopen(req, timeout=self.timeout))
-                text = r["choices"][0]["message"].get("content") or ""
-                usage = r.get("usage", {})
-                break
-            except Exception as e:  # network/HTTP errors are logged, then retried
-                err = f"{type(e).__name__}: {str(e)[:200]}"
-                time.sleep(2 * (attempt + 1))
+        # Providers may allow one in-flight request per key (GBCloud does, and escalates
+        # blocks on repeated violations), so all processes share one lock file.
+        lock_path = os.environ.get("LLM_LOCK", "/tmp/llm_call.lock")
+        with open(lock_path, "w") as lf:
+            fcntl.flock(lf, fcntl.LOCK_EX)
+            for attempt in range(4):
+                try:
+                    r = json.load(urllib.request.urlopen(req, timeout=self.timeout))
+                    text = r["choices"][0]["message"].get("content") or ""
+                    usage = r.get("usage", {})
+                    break
+                except urllib.error.HTTPError as e:
+                    body = e.read()[:300].decode("utf-8", "replace")
+                    err = f"HTTP {e.code}: {body}"
+                    blocked = e.code in (403, 429) and ("security_policy" in body or "limit" in body or e.code == 429)
+                    time.sleep(90 * (attempt + 1) if blocked else 5 * (attempt + 1))
+                except Exception as e:  # network errors
+                    err = f"{type(e).__name__}: {str(e)[:200]}"
+                    time.sleep(5 * (attempt + 1))
+            fcntl.flock(lf, fcntl.LOCK_UN)
         if text is None:
             self.failures += 1
         self.prompt_tokens += usage.get("prompt_tokens", 0)
