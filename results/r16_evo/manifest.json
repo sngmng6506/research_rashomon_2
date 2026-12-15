@@ -1,0 +1,5 @@
+{
+ "stopped_at_sample": 237,
+ "reason": "GBCloud daily call quota exceeded (403 security_policy_blocked, quota_txn_daily); stopped to avoid escalating blocks. Protocol planned 300 samples.",
+ "best_evolution_score": 0.13998166424484343
+}
