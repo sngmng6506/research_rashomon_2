@@ -1,0 +1,109 @@
+{
+  "id": "R15-LLM-G1-dev",
+  "kind": "development pilot with a cheap model; same design as llm_g1",
+  "benchmarks": [
+    "linear",
+    "nonlinear"
+  ],
+  "activations": [
+    "tanh",
+    "relu"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_per_split": 2000,
+  "hidden_per_feature": 16,
+  "f0_steps": 6000,
+  "f0_lr": 0.01,
+  "eps_search": 0.08,
+  "eps_val": 0.1,
+  "sign_min_share": 0.05,
+  "budget_passes": 600,
+  "repair_lr": 0.005,
+  "repair_steps": 0,
+  "qd_k": 5,
+  "qd_tournament": 4,
+  "retrain_max_steps": 2000,
+  "dropout_rates": [
+    0.05,
+    0.1,
+    0.2
+  ],
+  "grad_steps": 300,
+  "snap_every": 10,
+  "al_mu": 1.0,
+  "grad_lr": 0.003,
+  "grad_tuning": {
+    "dev_seeds": [
+      99
+    ],
+    "al_mu": [
+      1.0,
+      5.0,
+      20.0
+    ],
+    "grad_lr": [
+      0.003,
+      0.01
+    ],
+    "rule": "same as NAM1, re-run under NAM2 setup; primary criterion total found_excl_repair_only",
+    "result": "dev seed 99: found_excl_repair_only mu1/lr.003 25, mu5/lr.003 23, mu20/lr.003 20, lr.01 configs 7-8 -> mu=1.0, lr=0.003 (results/nam2_dev)"
+  },
+  "minimize_max": 8,
+  "edit_space": "DSL edits all NAM parameters: hidden weights W, biases C, output weights V, per-unit and per-feature activation (tanh, relu, gelu, silu); repair refits untouched features",
+  "reference": "exact eps* of the head-only sub-class (hidden units incl. activations frozen at f0): an upper bound on the NAM eps*, not the search space",
+  "methods": {
+    "llm_named": {
+      "fn": "llm_dsl"
+    },
+    "llm_masked": {
+      "fn": "llm_dsl",
+      "cfg": {
+        "llm": {
+          "k": 8,
+          "model": "deepseek-v4-flash",
+          "max_tokens": 6000,
+          "temperature": 0.7,
+          "reasoning_effort": null,
+          "mask_names": true
+        }
+      }
+    },
+    "random_dsl": {
+      "fn": "random_dsl"
+    },
+    "qd_dsl": {
+      "fn": "qd_dsl"
+    },
+    "targeted_grad": {
+      "fn": "targeted_grad"
+    }
+  },
+  "metrics": [
+    "per conclusion: eps_found (min eps, floored at 0, among val-valid members flipping it) vs eps_head",
+    "found, found_head_flippable, le_head (eps_found <= eps_head), beyond_head (found where head says robust within eps_search)",
+    "DSL records: repair_share, minimal program length, template summaries"
+  ],
+  "questions": [
+    "G0: API reachable, responses parse",
+    "G1: share of LLM programs valid and feasible after repair",
+    "L1: faithful counterexample share, intent-match rate, minimal length vs Random/QD at equal passes",
+    "L2: conclusions found and eps vs Random/QD/targeted_grad at equal passes",
+    "L3: named vs masked"
+  ],
+  "set_split": "train",
+  "order_min_share": 0.05,
+  "faithful_repair_share": 0.5,
+  "llm": {
+    "k": 8,
+    "model": "deepseek-v4-flash",
+    "max_tokens": 6000,
+    "temperature": 0.7,
+    "reasoning_effort": null
+  },
+  "note_names": "Synthetic feature names reveal the generating process (e.g. '2 tanh(z1)'); llm_masked hides names and keeps only P-side correlations, so llm_named vs llm_masked measures the value of names.",
+  "endpoint": "OpenAI-compatible; set LLM_BASE_URL and LLM_API_KEY in the environment (GBCloud). Model id to be confirmed from the provider's /models list."
+}

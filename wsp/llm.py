@@ -14,7 +14,12 @@ VOCAB = sorted(set(nam_dsl.MECHANISM.values()))
 
 
 class OpenRouter:
+    """OpenAI-compatible chat client. Default endpoint is OpenRouter; set
+    LLM_BASE_URL (e.g. a GBCloud/OpenAI-compatible base ending in /v1) and LLM_API_KEY
+    to use another provider. Keys are read from the environment only."""
     def __init__(self, model, max_tokens=4000, temperature=0.7, reasoning_effort="low", log_path=None, timeout=180):
+        self.base = os.environ.get("LLM_BASE_URL", "https://openrouter.ai/api/v1").rstrip("/")
+        self.key = os.environ.get("LLM_API_KEY") or os.environ.get("OPENROUTER_API_KEY")
         self.model, self.max_tokens, self.temperature = model, max_tokens, temperature
         self.effort, self.log_path, self.timeout = reasoning_effort, log_path, timeout
         self.calls = self.failures = self.prompt_tokens = self.completion_tokens = 0
@@ -22,10 +27,10 @@ class OpenRouter:
     def __call__(self, system, user):
         body = {"model": self.model, "max_tokens": self.max_tokens, "temperature": self.temperature,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-        if self.effort:
+        if self.effort and "openrouter.ai" in self.base:
             body["reasoning"] = {"effort": self.effort}
-        req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(body).encode(),
-                                     headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"],
+        req = urllib.request.Request(self.base + "/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Authorization": "Bearer " + self.key,
                                               "Content-Type": "application/json"})
         self.calls += 1
         t0 = time.time()
