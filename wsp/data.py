@@ -17,6 +17,7 @@ FEATURES = {
     "nonlinear": ["z1 + noise", "2 tanh(z1) + noise", "z2 + noise",
                   "exp(z2/2) + noise", "z3", "irrelevant noise"],
     "control": ["x1", "x2", "x3", "x4 (irrelevant)", "x5 (irrelevant)", "x6 (irrelevant)"],
+    "triple": ["z1 + noise", "2 tanh(z1) + noise", "z1^3/3 + noise", "z2 + noise", "z3", "irrelevant noise"],
 }
 
 
@@ -53,7 +54,16 @@ def _control(rng, n, q):
     return X, y
 
 
-GEN = {"linear": _linear, "nonlinear": _nonlinear, "control": _control}
+def _triple(rng, n, q):
+    """Three features carry the same latent through different maps (R16 transfer benchmark)."""
+    z1, z2, z3 = rng.normal(size=(3, n))
+    e = lambda: 0.1 * rng.normal(size=n)
+    X = np.column_stack([z1 + e(), 2 * np.tanh(z1) + e(), z1 ** 3 / 3 + e(), z2 + e(), z3, rng.normal(size=n)])
+    y = np.sin(1.5 * z1) + 0.5 * z2 + 0.3 * z3 + 0.3 * rng.normal(size=n)
+    return X, y
+
+
+GEN = {"linear": _linear, "nonlinear": _nonlinear, "control": _control, "triple": _triple}
 
 
 def make(name, seed, n):

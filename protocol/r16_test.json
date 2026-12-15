@@ -1,0 +1,124 @@
+{
+  "id": "R16-TEST-1",
+  "kind": "selection and frozen-strategy test for R16-EVO-1; locked before evolution finished and before any test data was scored",
+  "n_per_split": 2000,
+  "hidden_per_feature": 16,
+  "f0_steps": 6000,
+  "f0_lr": 0.01,
+  "eps_search": 0.08,
+  "sign_min_share": 0.05,
+  "order_min_share": 0.05,
+  "budget_passes": 600,
+  "evolution": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      100,
+      101,
+      102
+    ]
+  },
+  "selection": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      200,
+      201,
+      202
+    ]
+  },
+  "eval_timeout": 300,
+  "seed": 0,
+  "test_split": "val",
+  "test_split_note": "data.make has no split named 'test'; the untouched 'val' split serves as the R16 test split. The search split gives the strategy its pass/fail feedback; the test split is used only by final_metrics.",
+  "selection_top_k": 8,
+  "test": {
+    "in_distribution": {
+      "benchmarks": [
+        "nonlinear"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "transfer": {
+      "benchmarks": [
+        "linear",
+        "triple"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "control": {
+      "benchmarks": [
+        "control"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  },
+  "comparators": {
+    "seed_random": "SEED_STRATEGY",
+    "qd": "QD_STRATEGY (weights-only novelty)",
+    "hand": "HAND_HEURISTIC"
+  },
+  "gates": {
+    "F1": "selection score of the chosen evolved strategy exceeds the seed's selection score by >= 0.02",
+    "F2": "in_distribution (20 instances, paired): evolved beats qd and hand in >= 14/20 instances on test_score and the paired mean difference has a 95% bootstrap CI above 0 (10000 resamples, seed 0)",
+    "F3": "transfer: evolved mean test_score >= qd mean - 0.01 on each of linear and triple",
+    "F4": "control: evolved mean test_found <= 0.5",
+    "kill": "if F2 fails against hand or qd, report a negative result for the evolved strategy"
+  },
+  "evolution_protocol": "protocol/r16_evo.json"
+}

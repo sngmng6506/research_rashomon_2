@@ -217,13 +217,38 @@ def run_instance(propose, f0, data, act, cfg, seed):
             "invalid": n_invalid, "passed": n_pass, "errors": n_err, "archive": params}
 
 
+def final_metrics(res, f0, data, act, cfg):
+    """Final scoring on the TEST split (RD5): f0's conclusions and loss are recomputed on
+    test; a counterexample counts only if it passes the epsilon test on test and flips a
+    test-defined conclusion. The search never saw this split."""
+    Xt, yt = data[cfg.get("test_split", "val")]
+    L0 = nam.mse(f0, Xt, yt, act)
+    concl = nam.conclusions(f0, Xt, act, cfg["sign_min_share"], cfg.get("order_min_share", 0.0))
+    best = {}
+    n_valid = 0
+    for q in res["archive"][1:]:
+        L = nam.mse(q, Xt, yt, act)
+        if not (np.isfinite(L) and L <= L0 * (1 + cfg["eps_search"])):
+            continue
+        n_valid += 1
+        I, s = nam.importance(q, Xt, act), nam.direction(q, Xt, act)
+        e = max(0.0, L / L0 - 1)
+        for c in concl:
+            if not nam.holds(c, I, s):
+                k = nam.key(c)
+                best[k] = min(best.get(k, 9.0), e)
+    score = sum(1 - v / cfg["eps_search"] for v in best.values()) / len(concl) if concl else 0.0
+    return {"test_score": score, "test_found": len(best), "test_concl": len(concl),
+            "test_valid_members": n_valid, "search_passed": res["passed"], "best_eps": best}
+
+
 def score_instance(res, eps_cap):
     if not res["concl"]:
         return 0.0
     return sum(1 - res["best"][k] / eps_cap for k in res["best"]) / len(res["concl"])
 
 
-def _child(src, instances, cfg, q, cpu_s, mem_mb):
+def _child(src, instances, cfg, q, cpu_s, mem_mb, final=False):
     try:
         resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s))
         resource.setrlimit(resource.RLIMIT_AS, (mem_mb * 2 ** 20, mem_mb * 2 ** 20))
@@ -231,6 +256,8 @@ def _child(src, instances, cfg, q, cpu_s, mem_mb):
         out = []
         for (f0, data, act, seed) in instances:
             r = run_instance(propose, f0, data, act, cfg, seed)
+            if final:
+                r["final"] = final_metrics(r, f0, data, act, cfg)
             r.pop("archive")
             out.append(r)
         q.put(("ok", out))
@@ -238,6 +265,20 @@ def _child(src, instances, cfg, q, cpu_s, mem_mb):
         q.put(("rejected", str(e)))
     except BaseException as e:
         q.put(("error", f"{type(e).__name__}: {str(e)[:200]} {traceback.format_exc()[-300:]}"))
+
+
+def evaluate_final(src, instances, cfg, timeout_s=1800):
+    """Frozen-strategy evaluation with test-split scoring; returns per-instance records."""
+    check_source(src)
+    ctx = mp.get_context("fork")
+    q = ctx.Queue()
+    p = ctx.Process(target=_child, args=(src, instances, cfg, q, timeout_s, 4096, True))
+    p.start()
+    status, payload = q.get(timeout=timeout_s + 30)
+    p.join(5)
+    if status != "ok":
+        raise RuntimeError(f"{status}: {payload}")
+    return payload
 
 
 def evaluate(src, instances, cfg, timeout_s=300, cpu_s=280, mem_mb=2048):
@@ -318,5 +359,45 @@ HAND_HEURISTIC = '''def propose(state, rng):
         if rng.random() < 0.5:
             prog.append({"op": "shift_bias", "delta": rng.uniform(-0.2, 0.2)})
         out.append((0, prog))
+    return out
+'''
+
+
+QD_STRATEGY = '''def propose(state, rng):
+    """Same-condition QD baseline (RD6: weights only). Descriptor of a model = normalized
+    per-feature output norms sum_u |V[j,u]|; parent chosen by novelty tournament (mean L1
+    distance to the 5 nearest archive members); random program as in the seed."""
+    arch = state.archive
+    desc = []
+    for m in arch:
+        v = np.sum(np.abs(m["V"]), axis=1)
+        desc.append(v / (np.sum(v) + 1e-12))
+    out = []
+    ops = list(state.ops)
+    for _ in range(4):
+        if len(arch) == 1:
+            parent = 0
+        else:
+            cand = [rng.integers(0, len(arch)) for _ in range(min(4, len(arch)))]
+            best_c, best_n = cand[0], -1.0
+            for c in cand:
+                dists = sorted(float(np.sum(np.abs(desc[c] - desc[o]))) for o in range(len(arch)) if o != c)
+                nov = sum(dists[:5]) / len(dists[:5])
+                if nov > best_n:
+                    best_c, best_n = c, nov
+            parent = best_c
+        prog = []
+        for _ in range(rng.integers(1, 4)):
+            op = rng.choice(ops)
+            cmd = {"op": op}
+            for arg, spec in state.ops[op].items():
+                if spec[0] in ("feature", "unit"):
+                    cmd[arg] = rng.integers(spec[1], spec[2] + 1)
+                elif spec[0] == "choice":
+                    cmd[arg] = rng.choice(spec[1])
+                else:
+                    cmd[arg] = rng.uniform(spec[1], spec[2])
+            prog.append(cmd)
+        out.append((parent, prog))
     return out
 '''
