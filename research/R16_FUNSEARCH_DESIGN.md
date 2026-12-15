@@ -1,6 +1,6 @@
 # R16 — FunSearch for Rashomon-set exploration strategies
 
-Status: design, not implemented. Implements RD4. Values marked LOCK are fixed before any test-set result is seen.
+Status: design, not implemented. Implements RD4, amended by RD5 (no repair; search split read-only; final scoring on test only). Values marked LOCK are fixed before any test-set result is seen.
 
 ## Question
 Can an LLM, used FunSearch-style (Romera-Paredes et al., Nature 625:468-475, 2024), discover a search STRATEGY for constructing the epsilon-Rashomon set of a trained model that, once frozen and run without any LLM, breaks more of the model's conclusions, at smaller eps and with more faithful counterexamples, than Random/QD-DSL, tuned gradient search and hand-designed heuristics on unseen models and data?
@@ -10,7 +10,10 @@ Why this shape: per-edit LLM proposals (LLM G1 pilots) matched Random/QD on coun
 ## Problem specification (FunSearch "specification")
 
 ### Skeleton (fixed, human-written)
-The existing NAM2 archive loop (wsp/nam_methods.dsl_search): budget in passes, edit DSL over all weights and activations, shared repair (head refit of untouched features), feasibility cap eps_search, 4-layer records. Only the proposer changes.
+The NAM archive loop (wsp/nam_methods.dsl_search) with repair_mode = none: budget in passes, edit DSL over all weights and activations (including direct compensation ops scale_unit_output, shift_bias), feasibility cap eps_search checked on the search split (read-only), 4-layer records (repair share is 0 by construction). No weight is ever fitted to data. Only the proposer changes.
+
+### Data roles (RD5)
+train: f0 training only. search: read-only feedback during exploration. test: final conclusions, eps and validity, scored once after the strategy is frozen; never visible to the strategy, the LLM or the evaluator used for evolution.
 
 ### Evolved function (written by the LLM)
 ```python
@@ -27,9 +30,8 @@ No access to validation data, the head-class oracle, Q, or labels beyond what th
 
 ### Evaluator (score of a strategy)
 Run the skeleton with the strategy on each instance of a set; per instance with head-flippable conclusions H:
-coverage-tightness C = (1/|H|) * sum over c in H of 1[found_c] * (1 - eps_c / eps_search)
-faithful share F = fraction of H with a counterexample whose repair share <= 0.5
-score = mean over instances of (C + lambda * F), lambda = 0.25 (LOCK). Invalid programs and exceptions cost budget like any proposal; a strategy that crashes or exceeds the time limit scores 0 on that instance.
+coverage-tightness C = (1/|H|) * sum over c in H of 1[found_c] * (1 - eps_c / eps_search), computed on the search split during evolution
+score = mean over instances of C (no faithfulness term: without repair every counterexample is fully explained by its program). Final reported numbers are recomputed on test. Invalid programs and exceptions cost budget like any proposal; a strategy that crashes or exceeds the time limit scores 0 on that instance.
 
 ### Programs database (as in FunSearch)
 Islands (4), each keeps scored programs clustered by score signature; prompts use best-shot prompting (2 higher-scoring programs from one island, ordered by score, as propose_v0/propose_v1; the LLM writes propose_v2); periodic reset of the weaker half of islands from the best islands. Sampling budget: up to N_samples LLM calls (LOCK, e.g. 300 dev run).
@@ -48,7 +50,7 @@ AST whitelist (no import except math/numpy names passed in, no attribute names s
 Budget per instance during evolution 600 passes; at test 600 and 6000 (LOCK both reported).
 
 ## Comparators at test (equal passes)
-Seed (Random-DSL), QD-DSL, tuned targeted gradient (re-tuned on dev seeds), retrain, dropout, a hand-designed correlation heuristic written before seeing test results (for each correlated pair, suppress/rescale one member and let repair transfer reliance), per-edit LLM proposer (G1 dev pilot setting) as the expensive reference.
+Same condition (no fitting): seed (Random-DSL), QD-DSL, a hand-designed heuristic written before seeing test results (for each correlated pair, scale one member down and the other's unit outputs up by the matching factor, then adjust bias), per-edit LLM proposer as an expensive reference. Data-fitting references (not same condition): repair-DSL, tuned targeted gradient, retraining, dropout.
 
 ## Gates (thresholds LOCK before test)
 - F0 pipeline: mock LLM evolution runs end to end; sandbox rejects forbidden code.

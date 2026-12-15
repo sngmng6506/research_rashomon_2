@@ -42,3 +42,6 @@
 
 ## 2026-12-15 — RD4 FunSearch design
 - Chose FunSearch-style strategy discovery (R16) after per-edit LLM pilots. Design records skeleton, evolved function, evaluator score, programs database, sandbox, dev/selection/test splits, comparators and gates.
+
+## 2026-12-15 — RD5
+- User: repair is cheating (fits weights to data); final scoring only on test. Removed repair from the method, added direct compensation ops and repair_mode=none; dev check shows pure edit search is hard (Random 1.5 / QD 1.7 vs repair 8.8 of 9.8). R16 design amended (data roles, score without faithfulness term, comparators split by condition).

@@ -20,14 +20,18 @@ OPS = {
     "set_feature_activation": {"feature": ("feature",), "act": ("choice", nam.ACTS)},
     "scale_unit_input": {"feature": ("feature",), "unit": ("unit",), "factor": ("float", -3.0, 3.0)},
     "shift_unit": {"feature": ("feature",), "unit": ("unit",), "delta": ("float", -2.0, 2.0)},
+    "scale_unit_output": {"feature": ("feature",), "unit": ("unit",), "factor": ("float", -3.0, 3.0)},
+    "shift_bias": {"delta": ("float", -2.0, 2.0)},
 }
-IDENTITY = {"factor": {"scale_shape": 1.0, "smooth": 1.0, "sharpen": 1.0, "scale_unit_input": 1.0},
+IDENTITY = {"factor": {"scale_shape": 1.0, "smooth": 1.0, "sharpen": 1.0, "scale_unit_input": 1.0,
+                       "scale_unit_output": 1.0},
             "sigma": 0.0, "delta": 0.0}
 MECHANISM = {"scale_shape": "rescale", "flatten": "suppress", "flip": "sign_flip",
              "smooth": "reshape", "sharpen": "reshape", "perturb_shape": "perturb",
              "reinit_unit": "perturb", "zero_unit": "suppress",
              "set_unit_activation": "activation", "set_feature_activation": "activation",
-             "scale_unit_input": "reshape", "shift_unit": "reshape"}
+             "scale_unit_input": "reshape", "shift_unit": "reshape",
+             "scale_unit_output": "rescale", "shift_bias": "offset"}
 MAX_LEN = 3
 
 
@@ -58,7 +62,7 @@ def validate(prog, d, h):
 
 
 def touched(prog):
-    return sorted({c["feature"] for c in prog})
+    return sorted({c["feature"] for c in prog if "feature" in c})
 
 
 def apply(p, prog, seed):
@@ -68,7 +72,7 @@ def apply(p, prog, seed):
     validate(prog, d, h)
     rng = np.random.default_rng(seed)
     for c in prog:
-        op, j = c["op"], c["feature"]
+        op, j = c["op"], c.get("feature")
         if op == "scale_shape":
             q["V"][j] *= c["factor"]
         elif op == "flatten":
@@ -94,6 +98,10 @@ def apply(p, prog, seed):
             q["W"][j, c["unit"]] *= c["factor"]
         elif op == "shift_unit":
             q["C"][j, c["unit"]] += c["delta"]
+        elif op == "scale_unit_output":
+            q["V"][j, c["unit"]] *= c["factor"]
+        elif op == "shift_bias":
+            q["b"] = float(q["b"] + c["delta"])
     return q
 
 
@@ -156,7 +164,7 @@ def summary(prog, eff, names):
     """Template summary from measured effect (never from proposer text)."""
     dl = np.array(eff["importance_delta"])
     src, dst = int(np.argmin(dl)), int(np.argmax(dl))
-    ops = ", ".join(f"{MECHANISM[c['op']]}({names[c['feature']]})" for c in prog)
+    ops = ", ".join(f"{MECHANISM[c['op']]}({names[c['feature']] if 'feature' in c else 'bias'})" for c in prog)
     flips = ", ".join(eff["flips"]) if eff["flips"] else "none"
     return (f"{ops}; loss +{100 * eff['eps']:.2f}%; reliance {names[src]} {dl[src]:+.2f} -> "
             f"{names[dst]} {dl[dst]:+.2f}; flipped: {flips}; repair share {eff['repair_share']:.2f}")
@@ -174,8 +182,10 @@ def minimize(prog, seed, parent, target, f0_concl, ctx):
             e = apply(parent, pr, seed)
         except InvalidProgram:
             return False
-        used += ctx.repair_cost
-        repair(e, ctx.Xs, ctx.ys, ctx.act, touched(pr), ctx.cfg["repair_steps"], ctx.cfg["repair_lr"])
+        if ctx.cfg.get("repair_mode") != "none":
+            used += ctx.repair_cost
+            repair(e, ctx.Xs, ctx.ys, ctx.act, touched(pr), ctx.cfg["repair_steps"], ctx.cfg["repair_lr"])
+        used += 1
         if nam.mse(e, ctx.Xs, ctx.ys, ctx.act) > ctx.cap:
             return False
         I, s = nam.importance(e, ctx.Xs, ctx.act), nam.direction(e, ctx.Xs, ctx.act)

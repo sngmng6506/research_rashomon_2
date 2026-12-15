@@ -18,6 +18,11 @@ Interpretation recorded by Claude: feature importance and causal relations are o
 ## RD4 — FunSearch: the LLM discovers search strategies offline (2026-12-15)
 Per-edit LLM proposals matched Random/QD on count, cost per run and hit provider limits, but showed structural signal. Decision: use the LLM FunSearch-style to evolve a proposer function (strategy) over the fixed NAM2 skeleton; frozen strategies are evaluated without an LLM against Random/QD, tuned gradient and a hand heuristic on unseen seeds and benchmarks. Per-edit LLM proposer kept as an expensive reference. Design: research/R16_FUNSEARCH_DESIGN.md.
 
+## RD5 — No repair; data is read, never fitted; final scoring on test only (2026-12-15)
+User decision: candidate models are produced by weight edits alone. No repair or any other fitting of weights to data during search (repair counted as cheating). Data roles: train = f0 training only; search split = read-only feedback during exploration (feasibility, conclusion status); test split = final scoring only, never seen by the search or the strategy. Conclusions and eps of the final report are computed on test. The NAM2 head refit of f0 on train and set_split=train are dropped.
+Comparators: same-condition (no fitting) = Random-DSL, QD-DSL, hand heuristic; data-fitting methods (repair-DSL, targeted gradient, retraining) are references only.
+Dev check (seeds 99-101, nonlinear, 6000 passes): without repair Random finds 1.5 and QD 1.7 of 9.8 flippable conclusions vs 8.8 with repair — repair did most of the work; pure weight-edit search is hard, leaving room for a strategy. DSL gains direct compensation ops scale_unit_output and shift_bias.
+
 ## Definitions
 Let F be the declared hypothesis class (initially all realizable functions of a fixed MLP architecture), f0 a pretrained reference, and P the predictive distribution.
 

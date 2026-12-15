@@ -30,7 +30,8 @@ def dsl_search(ctx, budget, propose, intent_fn=None):
     shares = [_share(ctx, ctx.f0)]
     out = []
     spent = n_prop = n_invalid = n_infeas = 0
-    per = 2 + ctx.repair_cost   # apply/eval + repair + feasibility
+    no_repair = ctx.cfg.get("repair_mode") == "none"
+    per = 2 if no_repair else 2 + ctx.repair_cost   # apply/eval (+ repair) + feasibility
     ctx.live = out          # lets adaptive proposers (LLM) read measured feedback
     ctx.live_rejects = []
     while spent + per <= budget:
@@ -48,8 +49,9 @@ def dsl_search(ctx, budget, propose, intent_fn=None):
                 ctx.live_rejects.append({"program": prog, "intent": intent, "reason": f"invalid: {e}"})
                 continue
             rep = nam.copy(edited)
-            nam_dsl.repair(rep, ctx.Xs, ctx.ys, ctx.act, nam_dsl.touched(prog),
-                           ctx.cfg["repair_steps"], ctx.cfg["repair_lr"])
+            if not no_repair:   # RD5: no repair -> data is only read to score, never to fit
+                nam_dsl.repair(rep, ctx.Xs, ctx.ys, ctx.act, nam_dsl.touched(prog),
+                               ctx.cfg["repair_steps"], ctx.cfg["repair_lr"])
             spent += per
             if not ctx.feasible(rep):
                 n_infeas += 1
