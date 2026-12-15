@@ -31,7 +31,9 @@ The strategy is a Python function `propose(state, rng)` returning a list of (par
   index 0 is the reference model, later entries are candidates that passed the epsilon test
 - state.history: list of dicts {{"parent", "program", "valid", "passed", "flipped", "archive_index"}} (may contain "error")
 - state.budget_left: remaining budget (each tried candidate costs 2)
-- rng: rng.random(), rng.uniform(lo, hi), rng.integers(lo, hi), rng.choice(seq), rng.normal(mu, sd)
+- rng: numpy-Generator-like: random(size=None), uniform(low, high, size=None), integers(low, high=None, size=None),
+  normal(loc, scale, size=None), choice(a, size=None, replace=True, p=None), shuffle(list), permutation(n_or_list).
+  np.random is not available; use rng.
 - a program is a list of 1..{maxlen} commands, each a dict like {{"op": "scale_shape", "feature": 2, "factor": 0.7}}
 Commands:
 {ops}

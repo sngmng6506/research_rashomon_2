@@ -26,7 +26,9 @@ NP_FUNCS = ["array", "zeros", "ones", "full", "arange", "linspace", "argsort", "
             "abs", "sign", "sqrt", "exp", "log", "mean", "sum", "std", "var", "max", "min", "clip",
             "where", "maximum", "minimum", "dot", "outer", "round", "floor", "ceil", "isfinite",
             "unique", "concatenate", "stack", "flatnonzero", "count_nonzero", "median", "cumsum",
-            "tanh", "inf", "pi", "nan", "isnan", "allclose", "corrcoef", "cov", "linalg", "random"]
+            "tanh", "inf", "pi", "nan", "isnan", "allclose", "corrcoef", "cov", "linalg", "random",
+            "log1p", "expm1", "prod", "any", "all", "nonzero", "sort", "repeat", "tile", "percentile",
+            "quantile", "average", "hypot", "power", "square", "ravel", "argwhere", "diag", "eye", "isclose", "float64", "int64"]
 
 
 class StrategyRejected(ValueError):
@@ -77,24 +79,44 @@ def compile_strategy(src):
 
 
 class Rng:
-    """Limited RNG facade handed to strategies."""
+    """RNG facade handed to strategies; mirrors the common numpy Generator API
+    (random, uniform, integers, choice with size/replace/p, normal, shuffle, permutation)."""
     def __init__(self, seed):
         self._r = np.random.default_rng(seed)
 
-    def random(self):
-        return float(self._r.random())
+    def random(self, size=None):
+        v = self._r.random(size)
+        return float(v) if size is None else v
 
-    def uniform(self, lo, hi):
-        return float(self._r.uniform(lo, hi))
+    def uniform(self, low=0.0, high=1.0, size=None):
+        v = self._r.uniform(low, high, size)
+        return float(v) if size is None else v
 
-    def integers(self, lo, hi=None):
-        return int(self._r.integers(lo, hi))
+    def integers(self, low, high=None, size=None, endpoint=False):
+        v = self._r.integers(low, high, size, endpoint=endpoint)
+        return int(v) if size is None else v
 
-    def choice(self, seq):
-        return seq[int(self._r.integers(len(seq)))]
+    def normal(self, loc=0.0, scale=1.0, size=None):
+        v = self._r.normal(loc, scale, size)
+        return float(v) if size is None else v
 
-    def normal(self, mu=0.0, sd=1.0):
-        return float(self._r.normal(mu, sd))
+    def choice(self, a, size=None, replace=True, p=None):
+        seq = list(range(a)) if isinstance(a, (int, np.integer)) else list(a)
+        idx = self._r.choice(len(seq), size=size, replace=replace, p=p)
+        if size is None:
+            return seq[int(idx)]
+        return [seq[int(i)] for i in np.ravel(idx)]
+
+    def shuffle(self, x):
+        perm = self._r.permutation(len(x))
+        items = [x[int(i)] for i in perm]
+        for i, it in enumerate(items):
+            x[i] = it
+
+    def permutation(self, x):
+        if isinstance(x, (int, np.integer)):
+            return [int(i) for i in self._r.permutation(x)]
+        return [x[int(i)] for i in self._r.permutation(len(x))]
 
 
 class State:

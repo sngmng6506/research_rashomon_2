@@ -54,3 +54,14 @@ class TestSandbox(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRngApi(unittest.TestCase):
+    def test_numpy_like(self):
+        r = strategy.Rng(0)
+        self.assertIn(r.choice([3, 4, 5], p=[0.2, 0.3, 0.5]), [3, 4, 5])
+        self.assertEqual(len(r.choice(10, size=3, replace=False)), 3)
+        x = [1, 2, 3, 4]; r.shuffle(x); self.assertEqual(sorted(x), [1, 2, 3, 4])
+        self.assertEqual(sorted(r.permutation(5)), [0, 1, 2, 3, 4])
+        self.assertEqual(len(r.integers(0, 5, size=4)), 4)
+        self.assertIsInstance(r.integers(0, 5), int)
