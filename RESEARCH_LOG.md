@@ -35,3 +35,7 @@
 
 ## 2026-12-15 — LLM G1 pilot (stopped early)
 - G0 passed (OpenRouter). Model switched by user to claude-sonnet-5.5 before results; prompt format fix after smoke run (seed 99). User stopped the run after 198 calls (USD 3.53) to save cost; plans to use the strong model once the pipeline is final. Added ReplayLLM for exact offline replay of logged responses.
+
+## 2026-12-15 — LLM dev pilot (GBCloud deepseek-v4-flash)
+- First launch blocked by GBCloud's one-concurrent-request policy; added global call lock and block-aware backoff; rescoped to nonlinear. 300 calls, 0 failures.
+- LLM ≈ Random/QD on count, better feasibility and eps vs Random, names irrelevant, intent match low. Fixed method-level llm log_dir bug.

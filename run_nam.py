@@ -150,6 +150,9 @@ def main():
         seeds = proto["seeds"]
         if "llm" in proto:
             proto["llm"]["log_dir"] = os.path.join(a.out, "llm_logs")
+            for ms in methods.values():   # method-level llm overrides must keep logging
+                if "llm" in ms.get("cfg", {}):
+                    ms["cfg"]["llm"].setdefault("log_dir", proto["llm"]["log_dir"])
     jobs = [(proto, b, act, s, methods) for b in proto["benchmarks"] for act in proto["activations"] for s in seeds]
     t0 = time.time()
     with Pool(a.jobs) as pool:
