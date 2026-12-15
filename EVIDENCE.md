@@ -41,6 +41,6 @@ Modify first affine layer A to A+t(Au)v^T, giving f'(x)=f(x+t u(v^T x)) for the 
 | E14 | R14 package previously prepared for GBCloud, offline checks reported; external call not verified | local execution pending, source import pending |
 
 ## Literature leads (verify originals, exact titles/years and protocols)
-Structured map: research/LITERATURE.md (2026-12-14). Closest method: DIVERSE (arXiv 2601.20627). Closest conclusion-level work: Laberge et al. JMLR 2023. Negative LLM-WSP evidence: arXiv 2611.17789.
+Structured map: research/LITERATURE.md (2026-12-14). Closest method: DIVERSE (arXiv 2601.20627). Closest conclusion-level work: Laberge et al. JMLR 2023. Negative LLM-WSP evidence: arXiv 2611.17789. FunSearch: Romera-Paredes et al., Nature 625:468-475 (2024), doi 10.1038/s41586-023-06924-6; AlphaEvolve: Novikov et al., arXiv 2506.13131.
 
 Model Class Reliance (Fisher et al.), Predictive Multiplicity (Marx et al.), Dropout Rashomon, DIVERSE, weight-space programming. Added 2026-12-14, high overlap risk: Diversify and Disambiguate / DivDis (Lee, Yao, Finn), Agree to Disagree / D-BAT (Pagliardini et al.), Underspecification (D'Amour et al.), Rashomon Capacity (Hsu, Calmon). Quality-diversity search: MAP-Elites (Mouret, Clune), novelty search (Lehman, Stanley). LLM-as-optimizer / LLM-guided evolution: OPRO, FunSearch, Evolution through Large Models. Review existing Rashomon metrics, shift-aware ambiguity, and model uncertainty before claiming novelty. Do not infer novelty from this list.

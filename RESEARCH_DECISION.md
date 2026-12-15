@@ -15,6 +15,9 @@ User clarification: the goal is to construct, from an already trained f0, the se
 - Order: (1) regression MSE x feature importance, (2) anomaly AUROC x score ranking and importance, (3) model-implied effect ranges.
 Interpretation recorded by Claude: feature importance and causal relations are observables, not set-defining constraints; revise if the user intends otherwise.
 
+## RD4 — FunSearch: the LLM discovers search strategies offline (2026-12-15)
+Per-edit LLM proposals matched Random/QD on count, cost per run and hit provider limits, but showed structural signal. Decision: use the LLM FunSearch-style to evolve a proposer function (strategy) over the fixed NAM2 skeleton; frozen strategies are evaluated without an LLM against Random/QD, tuned gradient and a hand heuristic on unseen seeds and benchmarks. Per-edit LLM proposer kept as an expensive reference. Design: research/R16_FUNSEARCH_DESIGN.md.
+
 ## Definitions
 Let F be the declared hypothesis class (initially all realizable functions of a fixed MLP architecture), f0 a pretrained reference, and P the predictive distribution.
 

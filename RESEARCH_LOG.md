@@ -39,3 +39,6 @@
 ## 2026-12-15 — LLM dev pilot (GBCloud deepseek-v4-flash)
 - First launch blocked by GBCloud's one-concurrent-request policy; added global call lock and block-aware backoff; rescoped to nonlinear. 300 calls, 0 failures.
 - LLM ≈ Random/QD on count, better feasibility and eps vs Random, names irrelevant, intent match low. Fixed method-level llm log_dir bug.
+
+## 2026-12-15 — RD4 FunSearch design
+- Chose FunSearch-style strategy discovery (R16) after per-edit LLM pilots. Design records skeleton, evolved function, evaluator score, programs database, sandbox, dev/selection/test splits, comparators and gates.
