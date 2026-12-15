@@ -70,6 +70,7 @@ def run_job(args):
     for mname, mspec in methods_cfg.items():
         cfg = dict(proto); cfg.update(mspec.get("cfg", {}))
         ctx = nam_methods.Ctx(d, act, f0, cfg, np.random.default_rng(rng.integers(2 ** 32)))
+        ctx.tag = f"{bench}_{act}_s{seed}_{mname}"
         t0 = time.time()
         entries, stats = nam_methods.METHODS[mspec["fn"]](ctx, proto["budget_passes"])
         wall = time.time() - t0
@@ -77,6 +78,7 @@ def run_job(args):
         # verification layer for DSL methods: minimize the lowest-eps flipping record per conclusion
         rshare, minlen, min_cost = [], [], 0
         if mspec["fn"].endswith("dsl"):
+            im = [rec.get("intent_match") for _, rec in entries if rec.get("intent_match") is not None]
             by_c = {}
             for p, rec in entries:
                 for k in rec["effect"]["flips"]:
@@ -90,7 +92,7 @@ def run_job(args):
                 mp, used = nam_dsl.minimize(rec["program"], rec["seed"], parent, target, concl, ctx)
                 min_cost += used
                 minlen.append(len(mp))
-                records.append({"bench": bench, "act": act, "seed": seed, "method": mname, "conclusion": k,
+                records.append({"intent": rec.get("intent"), "intent_match": rec.get("intent_match"), "bench": bench, "act": act, "seed": seed, "method": mname, "conclusion": k,
                                 "program": rec["program"], "minimal_program": mp, "effect": rec["effect"],
                                 "summary": nam_dsl.summary(mp if mp else rec["program"], rec["effect"], d["features"])})
         hf = [k for k, v in head.items() if np.isfinite(v)]
@@ -107,7 +109,11 @@ def run_job(args):
                "archive": len(entries), "val_invalid": n_vi, "wall_s": round(wall, 1),
                "median_repair_share": float(np.median(rshare)) if rshare else float("nan"),
                "mean_min_prog_len": float(np.mean(minlen)) if minlen else float("nan"),
-               "minimize_passes": min_cost}
+               "minimize_passes": min_cost,
+               "intent_match_rate": float(np.mean(im)) if mspec["fn"].endswith("dsl") and im else float("nan"),
+               "faithful_record_share": float(np.mean([rec["effect"]["repair_share"] <= proto.get("faithful_repair_share", 1.0)
+                                                      for _, rec in entries if rec.get("effect") and rec["effect"]["flips"]]))
+                                        if mspec["fn"].endswith("dsl") and any(rec.get("effect") and rec["effect"]["flips"] for _, rec in entries) else float("nan")}
         row.update({k: v for k, v in stats.items()})
         rows.append(row)
         for c in concl:
@@ -142,6 +148,8 @@ def main():
     else:
         methods = proto["methods"]
         seeds = proto["seeds"]
+        if "llm" in proto:
+            proto["llm"]["log_dir"] = os.path.join(a.out, "llm_logs")
     jobs = [(proto, b, act, s, methods) for b in proto["benchmarks"] for act in proto["activations"] for s in seeds]
     t0 = time.time()
     with Pool(a.jobs) as pool:

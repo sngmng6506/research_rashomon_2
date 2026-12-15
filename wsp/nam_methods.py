@@ -1,6 +1,7 @@
 """Rashomon-set construction methods for NAMs. Every method spends at most `budget`
 passes over the data split D (= search split) and returns archive entries
 (params, record). Records carry the 4-layer edit record for DSL methods."""
+import os
 import numpy as np
 from . import nam, nam_dsl
 
@@ -30,16 +31,21 @@ def dsl_search(ctx, budget, propose, intent_fn=None):
     out = []
     spent = n_prop = n_invalid = n_infeas = 0
     per = 2 + ctx.repair_cost   # apply/eval + repair + feasibility
+    ctx.live = out          # lets adaptive proposers (LLM) read measured feedback
+    ctx.live_rejects = []
     while spent + per <= budget:
-        for parent, prog in propose(archive, shares):
+        for item in propose(archive, shares):
+            parent, prog = item[0], item[1]
+            intent = item[2] if len(item) > 2 else None
             if spent + per > budget:
                 break
             n_prop += 1
             seed = int(ctx.rng.integers(2 ** 31))
             try:
                 edited = nam_dsl.apply(archive[parent], prog, seed)
-            except nam_dsl.InvalidProgram:
+            except nam_dsl.InvalidProgram as e:
                 n_invalid += 1
+                ctx.live_rejects.append({"program": prog, "intent": intent, "reason": f"invalid: {e}"})
                 continue
             rep = nam.copy(edited)
             nam_dsl.repair(rep, ctx.Xs, ctx.ys, ctx.act, nam_dsl.touched(prog),
@@ -47,15 +53,30 @@ def dsl_search(ctx, budget, propose, intent_fn=None):
             spent += per
             if not ctx.feasible(rep):
                 n_infeas += 1
+                ctx.live_rejects.append({"program": prog, "intent": intent,
+                                         "reason": f"infeasible: loss +{100 * ctx.eps_of(rep):.1f}% > cap"})
                 continue
             eff = nam_dsl.measure(archive[parent], edited, rep, ctx.concl, ctx.Xs, ctx.ys, ctx.act, ctx.L0)
             rec = {"parent": parent, "program": prog, "seed": seed,
-                   "intent": intent_fn(prog) if intent_fn else None, "effect": eff}
+                   "intent": intent if intent is not None else (intent_fn(prog) if intent_fn else None),
+                   "effect": eff}
+            if rec["intent"]:
+                rec["intent_match"] = intent_match(rec["intent"], eff)
             archive.append(rep)
             shares.append(_share(ctx, rep))
             out.append((rep, rec))
     return out, {"spent": spent, "proposals": n_prop, "invalid_program": n_invalid,
                  "infeasible_after_repair": n_infeas}
+
+
+def intent_match(intent, eff):
+    """Declared intent vs measured effect: the targeted conclusion flipped, every
+    feature declared 'reduce' lost reliance and every 'increase' gained it."""
+    dl = eff["importance_delta"]
+    ok = intent.get("target") in eff["flips"] if intent.get("target") else True
+    ok &= all(dl[j] < 0 for j in intent.get("reduce", []) if isinstance(j, int) and 0 <= j < len(dl))
+    ok &= all(dl[j] > 0 for j in intent.get("increase", []) if isinstance(j, int) and 0 <= j < len(dl))
+    return bool(ok)
 
 
 def _share(ctx, p):
@@ -167,3 +188,29 @@ def targeted_grad(ctx, budget):
 
 METHODS = {"random_dsl": random_dsl, "qd_dsl": qd_dsl, "retrain": retrain,
            "dropout": dropout, "targeted_grad": targeted_grad}
+
+
+def llm_dsl(ctx, budget):
+    """LLM weight-space programming over the same DSL, repair and budget as Random/QD."""
+    from . import llm
+    lc = ctx.cfg["llm"]
+    if lc.get("mock"):
+        client = llm.MockLLM(seed=int(ctx.rng.integers(2 ** 31)), d=ctx.d, h=ctx.h, k=lc["k"])
+    else:
+        log = None
+        if lc.get("log_dir"):
+            os.makedirs(lc["log_dir"], exist_ok=True)
+            log = os.path.join(lc["log_dir"], f"{ctx.tag}.jsonl")
+        client = llm.OpenRouter(lc["model"], lc["max_tokens"], lc["temperature"], lc["reasoning_effort"], log)
+    names = [f"feature {j}" for j in range(ctx.d)] if lc.get("mask_names") else ctx.data["features"]
+    propose = llm.make_proposer(ctx, client, names, lc["k"])
+    try:
+        out, stats = dsl_search(ctx, budget, propose)
+    except RuntimeError as e:
+        out, stats = list(ctx.live), {"spent": None, "aborted": str(e)}
+    stats.update({"llm_calls": client.calls, "llm_failures": client.failures,
+                  "prompt_tokens": client.prompt_tokens, "completion_tokens": client.completion_tokens})
+    return out, stats
+
+
+METHODS["llm_dsl"] = llm_dsl
