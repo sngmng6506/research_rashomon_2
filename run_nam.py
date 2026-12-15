@@ -8,7 +8,7 @@ from multiprocessing import Pool
 import numpy as np
 from wsp import data, nam, nam_methods, nam_oracle, nam_dsl
 
-BENCH = ["linear", "nonlinear", "control"]
+BENCH = ["linear", "nonlinear", "control", "triple"]
 ACTS = ["tanh", "relu"]
 
 
