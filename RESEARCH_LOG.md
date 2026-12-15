@@ -54,3 +54,6 @@
 ## 2026-12-15 — R16 results
 - Evolution stopped at 237/300 (GBCloud daily quota). Fixed run_nam benchmark registry for 'triple' (appended; existing seeds unchanged) and reran the test; in-distribution numbers reproduced exactly.
 - All locked gates F1-F4 pass. Evolved strategy = gentle paired rescaling + accumulation on accepted candidates + history reuse. See research/R16_RESULTS.md.
+
+## 2026-12-15 — R16 extended test
+- Random-walk control written and locked (gate F5) before running. Extended test on seeds 10-29: evolved replicates vs random/QD/hand; F5 fails by one win. Main gain = small-step chaining; residual targeting gain is positive but below the pre-registered threshold. Random-walk run on seeds 0-9 (protocol r16_test_rw) not run: superseded by the 40-model comparison.
