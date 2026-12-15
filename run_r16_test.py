@@ -54,8 +54,11 @@ def main():
 
 def test_and_save(proto, raw, src, chosen, out):
     # 2) test: frozen strategies, test-split scoring
+    only = proto.get("only_methods")
     methods = {"evolved": src, "seed_random": strategy.SEED_STRATEGY, "qd": strategy.QD_STRATEGY,
-               "hand": strategy.HAND_HEURISTIC}
+               "hand": strategy.HAND_HEURISTIC, "random_walk": strategy.RANDOM_WALK}
+    if only:
+        methods = {k: v for k, v in methods.items() if k in only}
     rows = []
     for split_name, spec in proto["test"].items():
         inst = instances(proto, spec)

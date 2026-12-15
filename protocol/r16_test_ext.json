@@ -141,12 +141,15 @@
   "comparators": {
     "seed_random": "SEED_STRATEGY",
     "qd": "QD_STRATEGY (weights-only novelty)",
-    "hand": "HAND_HEURISTIC"
+    "hand": "HAND_HEURISTIC",
+    "random_walk": "RANDOM_WALK (small random edits chained on accepted candidates; written before its results)"
   },
   "gates": {
     "F2": "in_distribution (40 instances, paired): evolved beats qd and hand in >= 28/40 and the paired mean difference 95% bootstrap CI > 0",
     "F3": "transfer: evolved mean >= qd mean - 0.01 on linear and triple",
-    "F4": "control: evolved mean test_found <= 0.5"
+    "F4": "control: evolved mean test_found <= 0.5",
+    "F5": "in_distribution (40 instances, paired): evolved beats random_walk in >= 28/40 and the paired mean difference 95% bootstrap CI > 0; if it fails, the evolved strategy's advantage is attributed to small-step chaining, not to LLM-specific insight"
   },
-  "evolution_protocol": "protocol/r16_evo.json"
+  "evolution_protocol": "protocol/r16_evo.json",
+  "amendment": "2026-12-15: random_walk comparator and gate F5 added before this protocol was run"
 }

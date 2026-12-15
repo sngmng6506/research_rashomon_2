@@ -401,3 +401,32 @@ QD_STRATEGY = '''def propose(state, rng):
         out.append((parent, prog))
     return out
 '''
+
+
+RANDOM_WALK = '''def propose(state, rng):
+    """Same-condition control for R16 (written before its results were seen): a random
+    walk inside the Rashomon set. Small random edits (parameters drawn near identity)
+    applied to a uniformly chosen archive member, so accepted candidates are chained.
+    Uses no conclusion targeting and no history beyond the archive itself."""
+    out = []
+    small = {"scale_shape": ("factor", 0.85, 1.15), "smooth": ("factor", 0.85, 1.0),
+             "sharpen": ("factor", 1.0, 1.15), "perturb_shape": ("sigma", 0.0, 0.15),
+             "scale_unit_input": ("factor", 0.85, 1.15), "shift_unit": ("delta", -0.2, 0.2),
+             "scale_unit_output": ("factor", 0.85, 1.15), "shift_bias": ("delta", -0.05, 0.05)}
+    ops = list(small)
+    for _ in range(4):
+        prog = []
+        for _ in range(rng.integers(1, 3)):
+            op = rng.choice(ops)
+            cmd = {"op": op}
+            for arg, spec in state.ops[op].items():
+                if spec[0] == "feature":
+                    cmd[arg] = rng.integers(0, state.d)
+                elif spec[0] == "unit":
+                    cmd[arg] = rng.integers(0, state.h)
+            name, lo, hi = small[op]
+            cmd[name] = rng.uniform(lo, hi)
+            prog.append(cmd)
+        out.append((rng.integers(0, len(state.archive)), prog))
+    return out
+'''
