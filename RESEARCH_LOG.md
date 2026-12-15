@@ -32,3 +32,6 @@
 ## 2026-12-14 — NAM2
 - Applied NAM1 fixes; gradient re-tuned on dev seed under new setup. Control now clean, repair-only flips 0.
 - Standard Rashomon exploration (retrain, dropout) misses most conclusion counterexamples; DSL edit search and tuned gradient find almost all head-flippable ones. LLM value on NAMs must be tested on faithfulness/readability, not count or eps.
+
+## 2026-12-15 — LLM G1 pilot (stopped early)
+- G0 passed (OpenRouter). Model switched by user to claude-sonnet-5.5 before results; prompt format fix after smoke run (seed 99). User stopped the run after 198 calls (USD 3.53) to save cost; plans to use the strong model once the pipeline is final. Added ReplayLLM for exact offline replay of logged responses.

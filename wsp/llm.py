@@ -193,3 +193,23 @@ def make_proposer(ctx, client, names, k):
             state["empty"] = 0
         return items
     return propose
+
+
+class ReplayLLM:
+    """Replays logged responses in order (no API). Reproduces a logged run exactly
+    because the edit seeds come from the job's seeded rng."""
+    def __init__(self, path):
+        self.items = [json.loads(l) for l in open(path)]
+        self.i = 0
+        self.calls = self.failures = self.prompt_tokens = self.completion_tokens = 0
+
+    def __call__(self, system, user):
+        if self.i >= len(self.items):
+            raise RuntimeError("replay log exhausted")
+        it = self.items[self.i]
+        self.i += 1
+        self.calls += 1
+        u = it.get("usage") or {}
+        self.prompt_tokens += u.get("prompt_tokens", 0)
+        self.completion_tokens += u.get("completion_tokens", 0)
+        return it["response"]

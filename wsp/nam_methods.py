@@ -194,7 +194,9 @@ def llm_dsl(ctx, budget):
     """LLM weight-space programming over the same DSL, repair and budget as Random/QD."""
     from . import llm
     lc = ctx.cfg["llm"]
-    if lc.get("mock"):
+    if lc.get("replay_dir"):
+        client = llm.ReplayLLM(os.path.join(lc["replay_dir"], f"{ctx.tag}.jsonl"))
+    elif lc.get("mock"):
         client = llm.MockLLM(seed=int(ctx.rng.integers(2 ** 31)), d=ctx.d, h=ctx.h, k=lc["k"])
     else:
         log = None

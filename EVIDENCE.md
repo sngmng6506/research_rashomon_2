@@ -36,6 +36,7 @@ Modify first affine layer A to A+t(Au)v^T, giving f'(x)=f(x+t u(v^T x)) for the 
 | E16 | Diagnostic, seed 99 (exploratory): pair gradient with mu=5-10, 1500 steps reaches D/s 4.9-10.2 vs locked mu=50 0.22-0.37 | search-split feasibility only; motivates step 1b tuning; suggests Q-aware gradient far exceeds Q-free DSL on Q-diameter |
 | E17 | NAM1 (18 jobs, locked): DSL/targeted gradient flip ~16 conclusions vs retrain/dropout ~4-5 on nonlinear redundancy; QD = Random; no method below head-class bound | setup-dominated: f0 not optimal on D (repair-only lowers loss 6%, flips 28/352), repair share 0.6-0.9, half of conclusions trivial; see research/NAM1_RESULTS.md |
 | E18 | NAM2 (18 jobs, fixed setup): nonlinear redundancy — DSL 12.5, tuned gradient 13.0, retrain 3.2, dropout 0.3 of 13.3 flippable conclusions; control 0; repair-only 0; gradient tighter eps (1.46 vs 1.82 x head bound); head-class bound almost never beaten; 42/149 records faithful | synthetic, small NAM, 3 seeds; no LLM; see research/NAM2_RESULTS.md |
+| E19 | LLM G1 partial (sonnet-5.5, linear, 6 jobs, replayed): LLM found ≈ Random/QD/gradient (2.2 vs 2.0); feasible 43% vs ~21%; faithful record share 0.62 vs ~0.26; intent match 1.8% | stopped early for cost; n=6, linear only; see research/LLM_G1_PARTIAL.md |
 | E14 | R14 package previously prepared for GBCloud, offline checks reported; external call not verified | local execution pending, source import pending |
 
 ## Literature leads (verify originals, exact titles/years and protocols)
