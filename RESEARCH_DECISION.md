@@ -26,6 +26,9 @@ Dev check (seeds 99-101, nonlinear, 6000 passes): without repair Random finds 1.
 ## RD6 — Strategy information boundary: data only as a pass/fail test (2026-12-15)
 User decision: data serves only to test candidates. The strategy sees model weights (f0 and archive members), the list of f0 conclusions to audit, the DSL, and for each tried candidate only the test outcome: passed the performance (epsilon) test or not, and which conclusions it flips (Rashomon counterexample test). No data statistics (correlations, importance values, loss values) are exposed to the strategy or the LLM. Evolution scoring and final scoring are computed by the evaluator (search split during evolution, test split at the end).
 
+## RD7 — Symbolic view for the LLM, model unchanged (2026-12-16)
+User decision: give the LLM weights-only symbolic summaries of each shape function (expression fitted to g_j on a fixed input grid, no data) to raise its understanding; edits still act on the original NAM weights and activations (structure unchanged). Symbolic model editing (changing the model class) rejected because it alters the original model. First test: per-edit LLM, weights view vs symbolic view, intent-match rate as the understanding measure (protocol/r18_understanding.json).
+
 ## Definitions
 Let F be the declared hypothesis class (initially all realizable functions of a fixed MLP architecture), f0 a pretrained reference, and P the predictive distribution.
 

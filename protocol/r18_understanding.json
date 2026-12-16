@@ -1,0 +1,42 @@
+{
+  "n_per_split": 2000,
+  "hidden_per_feature": 16,
+  "f0_steps": 6000,
+  "f0_lr": 0.01,
+  "eps_search": 0.08,
+  "sign_min_share": 0.05,
+  "order_min_share": 0.05,
+  "budget_passes": 200,
+  "llm": {
+    "model": "deepseek-v4-flash",
+    "max_tokens": 8000,
+    "temperature": 0.7,
+    "timeout": 300
+  },
+  "id": "R18-UNDERSTANDING",
+  "kind": "per-edit LLM, RD5 (no repair, repair_mode none) and RD6 (pass/fail + flips feedback only); arms differ only in the model view (raw weights vs weights-only symbolic summary)",
+  "benchmark": "nonlinear",
+  "activations": [
+    "tanh",
+    "relu"
+  ],
+  "seeds": [
+    50,
+    51,
+    52
+  ],
+  "views": [
+    "weights",
+    "symbolic"
+  ],
+  "repair_mode": "none",
+  "k": 8,
+  "test_split": "val",
+  "metrics": {
+    "intent_match_rate": "proposals that pass, flip their declared target and move declared reduce/increase features in the declared direction, divided by all proposals",
+    "target_flip_rate": "proposals that pass and flip their declared target / all proposals",
+    "pass_rate": "passed / proposals",
+    "test_found": "conclusions broken on the test split by any passed candidate"
+  },
+  "decision": "symbolic view counts as improving understanding if intent_match_rate is higher than the weights view in >= 5 of 6 paired jobs and the mean difference is > 0; secondary: target_flip_rate, test_found; random walk at the same budget reported as reference"
+}

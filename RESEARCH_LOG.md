@@ -60,3 +60,6 @@
 
 ## 2026-12-16 — R17
 - Evolution from the random-walk seed (300 samples, no quota issues). Selection G1 pass; test G2 fails (kill rule: no in-distribution gain beyond chaining). Transfer benchmarks show a positive targeting gain for both evolved strategies over the random walk (reported, not gated). Test process died in a worker restart and was rerun from the saved selection.
+
+## 2026-12-16 — RD7 / R18 understanding test
+- Added wsp/symbolic.py (weights-only symbolic summaries), wsp/llm_view.py (per-edit LLM under RD5/RD6 with weights or symbolic view), run_understanding.py, quota-abort in the LLM client. Protocol locked before running.

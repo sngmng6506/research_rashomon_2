@@ -50,6 +50,12 @@ class OpenRouter:
                 except urllib.error.HTTPError as e:
                     body = e.read()[:300].decode("utf-8", "replace")
                     err = f"HTTP {e.code}: {body}"
+                    if "quota" in body:   # daily/plan quota: retrying only escalates provider blocks
+                        fcntl.flock(lf, fcntl.LOCK_UN)
+                        if self.log_path:
+                            with open(self.log_path, "a") as f:
+                                f.write(json.dumps({"t": round(time.time() - t0, 2), "error": err}) + "\n")
+                        raise RuntimeError("quota: " + err)
                     blocked = e.code in (403, 429) and ("security_policy" in body or "limit" in body or e.code == 429)
                     time.sleep(90 * (attempt + 1) if blocked else 5 * (attempt + 1))
                 except Exception as e:  # network errors
