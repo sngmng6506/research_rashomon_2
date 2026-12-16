@@ -19,7 +19,7 @@ Given a trained model f0, can LLM weight-space programming construct the epsilon
 | C5: proposed index improves a practically meaningful audit decision | proposed | no validated application yet |
 
 ## Immediate next action
-Decide the R16 framing after F5 failed narrowly: (a) evolve with the random walk as the seed program and score relative to it, so evolution must find gains beyond chaining; (b) replication evolution run; (c) larger budgets where targeting may matter more. See research/R16_EXT_RESULTS.md.
+Choose framing after R17: (a) paper on conclusion robustness for weight-only Rashomon audits with the random walk as the strong baseline and LLM-evolved strategies as a transfer-gain finding (needs a pre-registered transfer test on fresh seeds); (b) change the regime where targeting should matter (larger models, budgets, or real data); (c) stronger LLM for evolution. See research/R17_RESULTS.md.
 
 ## Blockers
 No code or raw experiment artifact has been imported in this initial documentation commit. Prior R08B–R13 numbers were reported in the preceding research conversation but not independently reproduced here. API calls have not been verified; no confirmed LLM superiority, novelty, or manuscript acceptance claim. Compare official DIVERSE/Dropout implementations and related literature before submission.

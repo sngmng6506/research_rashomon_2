@@ -57,3 +57,6 @@
 
 ## 2026-12-15 — R16 extended test
 - Random-walk control written and locked (gate F5) before running. Extended test on seeds 10-29: evolved replicates vs random/QD/hand; F5 fails by one win. Main gain = small-step chaining; residual targeting gain is positive but below the pre-registered threshold. Random-walk run on seeds 0-9 (protocol r16_test_rw) not run: superseded by the 40-model comparison.
+
+## 2026-12-16 — R17
+- Evolution from the random-walk seed (300 samples, no quota issues). Selection G1 pass; test G2 fails (kill rule: no in-distribution gain beyond chaining). Transfer benchmarks show a positive targeting gain for both evolved strategies over the random walk (reported, not gated). Test process died in a worker restart and was rerun from the saved selection.
