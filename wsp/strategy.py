@@ -134,6 +134,16 @@ class State:
     def unbroken(self):
         return [c for c in self.conclusions if c not in self.broken]
 
+    def symbolic(self, i=0):
+        """RD7: weights-only symbolic summary of archive member i, one dict per feature:
+        expr, fit_r2, amplitude (range of g_j on [-2, 2]), slope, shape, activations."""
+        cache = self.__dict__.setdefault("_sym_cache", {})
+        if i not in cache:
+            from . import symbolic as _sym
+            m = self.archive[i]
+            cache[i] = _sym.describe({"W": m["W"], "C": m["C"], "V": m["V"], "b": m["b"], "A": m["A"]})
+        return [dict(x) for x in cache[i]]
+
 
 def _weights(p):
     return {"W": p["W"].copy(), "C": p["C"].copy(), "V": p["V"].copy(), "b": float(p["b"]),

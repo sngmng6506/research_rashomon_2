@@ -1,0 +1,161 @@
+{
+  "id": "R19-TEST",
+  "kind": "selection (vs random walk) and test of the R19 symbolic-view strategy on fresh seeds 60-79; locked before evolution",
+  "n_per_split": 2000,
+  "hidden_per_feature": 16,
+  "f0_steps": 6000,
+  "f0_lr": 0.01,
+  "eps_search": 0.08,
+  "sign_min_share": 0.05,
+  "order_min_share": 0.05,
+  "budget_passes": 600,
+  "evolution": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      100,
+      101,
+      102
+    ]
+  },
+  "selection": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      200,
+      201,
+      202
+    ]
+  },
+  "eval_timeout": 300,
+  "seed": 0,
+  "test_split": "val",
+  "test_split_note": "data.make has no split named 'test'; the untouched 'val' split serves as the R16 test split. The search split gives the strategy its pass/fail feedback; the test split is used only by final_metrics.",
+  "selection_top_k": 8,
+  "test": {
+    "in_distribution": {
+      "benchmarks": [
+        "nonlinear"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    },
+    "transfer": {
+      "benchmarks": [
+        "linear",
+        "triple"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    },
+    "control": {
+      "benchmarks": [
+        "control"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    }
+  },
+  "comparators": {
+    "seed_random": "SEED_STRATEGY",
+    "qd": "QD_STRATEGY (weights-only novelty)",
+    "hand": "HAND_HEURISTIC"
+  },
+  "gates": {
+    "H1": "selection score of the chosen R19 strategy exceeds the random walk's by >= 0.01",
+    "H2": "in_distribution (40 paired): R19 beats random_walk in >= 28/40 and paired mean diff 95% bootstrap CI > 0",
+    "H3": "transfer (80 paired): R19 beats random_walk with paired mean diff CI > 0",
+    "H4": "control: R19 mean test_found <= 0.5",
+    "report": "R19 vs evolved_r17 (effect of the symbolic view at equal seed strategy), vs evolved_r16, qd, hand, seed_random",
+    "kill": "if H2 and H3 both fail, the symbolic view did not let evolution exceed small-step chaining"
+  },
+  "evolution_protocol": "protocol/r19_evo.json",
+  "seed_strategy": "RANDOM_WALK",
+  "extra_strategies": {
+    "evolved_r17": "results/r17_test/chosen_strategy.py",
+    "evolved_r16": "results/r16_test/chosen_strategy.py"
+  },
+  "symbolic_view": true
+}

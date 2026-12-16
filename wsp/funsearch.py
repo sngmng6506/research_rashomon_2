@@ -31,6 +31,7 @@ The strategy is a Python function `propose(state, rng)` returning a list of (par
   index 0 is the reference model, later entries are candidates that passed the epsilon test
 - state.history: list of dicts {{"parent", "program", "valid", "passed", "flipped", "archive_index"}} (may contain "error")
 - state.budget_left: remaining budget (each tried candidate costs 2)
+{symbolic_doc}
 - rng: numpy-Generator-like: random(size=None), uniform(low, high, size=None), integers(low, high=None, size=None),
   normal(loc, scale, size=None), choice(a, size=None, replace=True, p=None), shuffle(list), permutation(n_or_list).
   np.random is not available; use rng.
@@ -56,6 +57,17 @@ score of propose_v0 above: {s0:.4f}
 score of propose_v1 above: {s1:.4f}
 
 Write an improved version. Reply with one Python code block defining `def propose(state, rng):` and nothing else.'''
+
+
+def symbolic_doc(cfg, instances):
+    if not cfg.get("symbolic_view"):
+        return ""
+    from . import symbolic
+    ex = symbolic.text(instances[0][0])
+    return ("- state.symbolic(i): weights-only symbolic summary of archive member i (default 0 = reference), a list with one\n"
+            "  dict per feature: {'feature', 'expr' (simplest fitted expression of g_j on x in [-3, 3]), 'fit_r2', 'amplitude'\n"
+            "  (range of g_j on [-2, 2], a weights-only proxy of importance), 'slope', 'shape' ('increasing' | 'decreasing' |\n"
+            "  'non-monotone'), 'activations'}. Computed from weights only, no data. Example for one reference model:\n" + ex)
 
 
 def ops_text(d, h):
@@ -133,7 +145,7 @@ def run(cfg, instances, client, out_dir, log=print):
     for n in range(cfg["samples"]):
         i = n % cfg["islands"]
         v0, v1 = db.sample(i)
-        prompt = PROMPT.format(h=h, acts=strategy.nam.ACTS, eps=100 * cfg["eps_search"], maxlen=strategy.nam_dsl.MAX_LEN,
+        prompt = PROMPT.format(symbolic_doc=symbolic_doc(cfg, instances), h=h, acts=strategy.nam.ACTS, eps=100 * cfg["eps_search"], maxlen=strategy.nam_dsl.MAX_LEN,
                                ops=ops_text(d, h), v0=rename(v0["src"], "propose_v0"), s0=v0["score"],
                                v1=rename(v1["src"], "propose_v1"), s1=v1["score"])
         text = client("You write Python search strategies. Output only one Python code block.", prompt)
