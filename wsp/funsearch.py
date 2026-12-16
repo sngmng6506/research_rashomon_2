@@ -113,9 +113,10 @@ def run(cfg, instances, client, out_dir, log=print):
     os.makedirs(out_dir, exist_ok=True)
     d, h = instances[0][0]["W"].shape
     rng = np.random.default_rng(cfg["seed"])
-    seed_score, det = strategy.evaluate(strategy.SEED_STRATEGY, instances, cfg, cfg["eval_timeout"])
-    log(f"seed score {seed_score:.4f} {det.get('status')}")
-    db = Database(cfg["islands"], strategy.SEED_STRATEGY, seed_score, cfg["temperature_db"], rng)
+    seed_src = getattr(strategy, cfg.get("seed_strategy", "SEED_STRATEGY"))
+    seed_score, det = strategy.evaluate(seed_src, instances, cfg, cfg["eval_timeout"])
+    log(f"seed ({cfg.get('seed_strategy', 'SEED_STRATEGY')}) score {seed_score:.4f} {det.get('status')}")
+    db = Database(cfg["islands"], seed_src, seed_score, cfg["temperature_db"], rng)
     prog_log = open(os.path.join(out_dir, "programs.jsonl"), "a")
     pool = ThreadPoolExecutor(max_workers=1)
     pending = None

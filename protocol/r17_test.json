@@ -1,0 +1,159 @@
+{
+  "id": "R17-TEST",
+  "kind": "selection (vs random walk) and test of the R17 evolved strategy on fresh seeds 30-49; locked before evolution started",
+  "n_per_split": 2000,
+  "hidden_per_feature": 16,
+  "f0_steps": 6000,
+  "f0_lr": 0.01,
+  "eps_search": 0.08,
+  "sign_min_share": 0.05,
+  "order_min_share": 0.05,
+  "budget_passes": 600,
+  "evolution": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      100,
+      101,
+      102
+    ]
+  },
+  "selection": {
+    "benchmarks": [
+      "nonlinear"
+    ],
+    "activations": [
+      "tanh",
+      "relu"
+    ],
+    "seeds": [
+      200,
+      201,
+      202
+    ]
+  },
+  "eval_timeout": 300,
+  "seed": 0,
+  "test_split": "val",
+  "test_split_note": "data.make has no split named 'test'; the untouched 'val' split serves as the R16 test split. The search split gives the strategy its pass/fail feedback; the test split is used only by final_metrics.",
+  "selection_top_k": 8,
+  "test": {
+    "in_distribution": {
+      "benchmarks": [
+        "nonlinear"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ]
+    },
+    "transfer": {
+      "benchmarks": [
+        "linear",
+        "triple"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ]
+    },
+    "control": {
+      "benchmarks": [
+        "control"
+      ],
+      "activations": [
+        "tanh",
+        "relu"
+      ],
+      "seeds": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ]
+    }
+  },
+  "comparators": {
+    "seed_random": "SEED_STRATEGY",
+    "qd": "QD_STRATEGY (weights-only novelty)",
+    "hand": "HAND_HEURISTIC"
+  },
+  "gates": {
+    "G1": "selection score of the chosen R17 strategy exceeds the random walk's selection score by >= 0.01",
+    "G2": "in_distribution (40 paired instances): R17 evolved beats random_walk in >= 28/40 and the paired mean difference 95% bootstrap CI > 0 (10000 resamples, seed 0)",
+    "G3": "transfer (linear, triple; 80 paired instances): R17 evolved mean >= random_walk mean - 0.01",
+    "G4": "control: R17 evolved mean test_found <= 0.5",
+    "report": "also report R17 vs evolved_r16, qd, hand, seed_random",
+    "kill": "if G2 fails, LLM evolution did not find gains beyond small-step chaining under this budget"
+  },
+  "evolution_protocol": "protocol/r17_evo.json",
+  "seed_strategy": "RANDOM_WALK",
+  "extra_strategies": {
+    "evolved_r16": "results/r16_test/chosen_strategy.py"
+  }
+}

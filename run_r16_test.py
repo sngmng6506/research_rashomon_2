@@ -41,7 +41,8 @@ def main():
             break
     sel_inst = [x for _, x in instances(proto, proto["selection"])]
     sel = []
-    for p in cands + [{"id": "seed", "src": strategy.SEED_STRATEGY, "score": None}]:
+    seed_src = getattr(strategy, proto.get("seed_strategy", "SEED_STRATEGY"))
+    for p in cands + [{"id": "seed", "src": seed_src, "score": None}]:
         sc, det = strategy.evaluate(p["src"], sel_inst, proto, 600, 580)
         sel.append({"id": p["id"], "evo_score": p["score"], "selection_score": sc, "status": det.get("status")})
         print("selection", p["id"], p["score"], round(sc, 4), flush=True)
@@ -57,6 +58,8 @@ def test_and_save(proto, raw, src, chosen, out):
     only = proto.get("only_methods")
     methods = {"evolved": src, "seed_random": strategy.SEED_STRATEGY, "qd": strategy.QD_STRATEGY,
                "hand": strategy.HAND_HEURISTIC, "random_walk": strategy.RANDOM_WALK}
+    for name, path in proto.get("extra_strategies", {}).items():
+        methods[name] = open(path).read()
     if only:
         methods = {k: v for k, v in methods.items() if k in only}
     rows = []
