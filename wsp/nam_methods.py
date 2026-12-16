@@ -46,6 +46,7 @@ def dsl_search(ctx, budget, propose, intent_fn=None):
                 edited = nam_dsl.apply(archive[parent], prog, seed)
             except nam_dsl.InvalidProgram as e:
                 n_invalid += 1
+                spent += 1          # invalid programs cost budget (as in the strategy runner)
                 ctx.live_rejects.append({"program": prog, "intent": intent, "reason": f"invalid: {e}"})
                 continue
             rep = nam.copy(edited)

@@ -63,3 +63,4 @@
 
 ## 2026-12-16 — RD7 / R18 understanding test
 - Added wsp/symbolic.py (weights-only symbolic summaries), wsp/llm_view.py (per-edit LLM under RD5/RD6 with weights or symbolic view), run_understanding.py, quota-abort in the LLM client. Protocol locked before running.
+- R18 understanding test first launch aborted: invalid programs were free in dsl_search, so an arm looped on over-long programs. Invalid programs now cost 1 pass; rerun all arms.
