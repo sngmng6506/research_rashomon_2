@@ -1,0 +1,56 @@
+[
+ {
+  "id": "bef6870780",
+  "evo_score": 0.11100451351449885,
+  "selection_score": 0.15017529246266145,
+  "status": "ok"
+ },
+ {
+  "id": "291d80a4a9",
+  "evo_score": 0.10839075560280635,
+  "selection_score": 0.15865132325019315,
+  "status": "ok"
+ },
+ {
+  "id": "29f0a5bedf",
+  "evo_score": 0.10824762810777337,
+  "selection_score": 0.1534662328816722,
+  "status": "ok"
+ },
+ {
+  "id": "96512198a0",
+  "evo_score": 0.10817314312907793,
+  "selection_score": 0.1800311264677227,
+  "status": "ok"
+ },
+ {
+  "id": "140c86b631",
+  "evo_score": 0.10727585258660255,
+  "selection_score": 0.14145744963478235,
+  "status": "ok"
+ },
+ {
+  "id": "3de33ba33e",
+  "evo_score": 0.10662453115581576,
+  "selection_score": 0.19787822302873792,
+  "status": "ok"
+ },
+ {
+  "id": "3023a03763",
+  "evo_score": 0.10407875466827606,
+  "selection_score": 0.11811621508395154,
+  "status": "ok"
+ },
+ {
+  "id": "33434de4c6",
+  "evo_score": 0.10326714269401277,
+  "selection_score": 0.15108022585661562,
+  "status": "ok"
+ },
+ {
+  "id": "seed",
+  "evo_score": null,
+  "selection_score": 0.16275468149091735,
+  "status": "ok"
+ }
+]
