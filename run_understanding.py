@@ -42,10 +42,15 @@ def main():
     a = ap.parse_args()
     raw = open(a.protocol, "rb").read(); proto = json.loads(raw)
     os.makedirs(a.out, exist_ok=True)
-    rows = []
+    rows_path = os.path.join(a.out, "rows.json")
+    # resume: keep completed arms, drop aborted ones (e.g. quota) so they are rerun
+    rows = [r for r in json.load(open(rows_path)) if not r.get("aborted")] if os.path.exists(rows_path) else []
+    done = {(r["act"], r["seed"], r["view"]) for r in rows}
     for s in proto["seeds"]:
         for act in proto["activations"]:
             for view in proto["views"]:
+                if (act, s, view) in done:
+                    continue
                 if a.mock:
                     client = llm.MockLLM(seed=s, d=6, h=proto["hidden_per_feature"], k=proto["k"])
                 else:
@@ -61,6 +66,8 @@ def main():
                     print("quota reached: stopping", flush=True)
                     return
             # random-walk reference at the same budget (no LLM)
+            if (act, s, "random_walk") in done:
+                continue
             d, f0, _ = setup(proto, proto["benchmark"], act, s)
             src = strategy.RANDOM_WALK
             res = strategy.run_instance(strategy.compile_strategy(src), f0, d, act, proto, s)
