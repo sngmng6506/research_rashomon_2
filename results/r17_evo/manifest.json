@@ -1,0 +1,8 @@
+{
+ "protocol_sha256": "c93b3e29e5c8448d4465ee6dc77d1d52dc375a3235bbd0e807aae8c0e78204df",
+ "wall_s": 7773.0,
+ "best_score": 0.11100451351449885,
+ "best_id": "bef6870780",
+ "llm_calls": 300,
+ "llm_failures": 0
+}
