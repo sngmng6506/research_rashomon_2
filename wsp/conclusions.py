@@ -261,6 +261,10 @@ class Decision:
         return [{"key": f"dec:{k}{'+' if f[k] > self.tau else '-'}", "type": "dec", "k": int(k),
                  "sign": 1 if f[k] > self.tau else -1, "margin": float(m[k])} for k in sorted(idx)]
 
+    def describe(self, c):
+        z = ", ".join(f"{v:+.2f}" for v in self.Z[c["k"]])
+        return f"{c['key']} (operating point x = ({z}), threshold {self.tau:.3f})"
+
     def scores(self, mc, p, concl, X=None):
         f = mc.predict(p, self.Z)
         sd = float(np.std(mc.predict(p, np.random.default_rng(1).normal(size=(4000, self.Z.shape[1]))))) + 1e-300
