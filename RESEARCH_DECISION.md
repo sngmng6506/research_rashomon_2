@@ -29,6 +29,12 @@ User decision: data serves only to test candidates. The strategy sees model weig
 ## RD7 — Symbolic view for the LLM, model unchanged (2026-12-16)
 User decision: give the LLM weights-only symbolic summaries of each shape function (expression fitted to g_j on a fixed input grid, no data) to raise its understanding; edits still act on the original NAM weights and activations (structure unchanged). Symbolic model editing (changing the model class) rejected because it alters the original model. First test: per-edit LLM, weights view vs symbolic view, intent-match rate as the understanding measure (protocol/r18_understanding.json).
 
+## RD8 — Input prior for weights-only views (2026-12-17)
+The input region cannot be derived from weights alone (tested: active-unit hull, divergence at the data edge). Weights-only views use the model's preprocessing as part of the model: inputs are standardized with training statistics, and summaries assume x_j ~ N(0, 1) (same principle as data-free methods that rely on statistics stored in the model, e.g. DeepInversion, data-free quantization). Check on 8 models: prior variance of g_j vs data importance, rank correlation 0.979 (fixed-range amplitude 0.921; active-unit hull 0.214). The fixed [-3, 3] grid used so far was a convention resting on the same assumption.
+
+## RD9 — Class-adapter framework; label-free search verified on test (2026-12-17)
+Paper setting: the auditor has the trained model, its preprocessing and a labeled test set that must not drive the search. Search uses no labels: a candidate passes if a certificate bounds its loss increase by epsilon, using sup_{x in box} |f(x) - f0(x)| <= Delta and L(f) <= (sqrt(L0) + Delta)^2, where L0 comes from model metadata (training loss; smaller L0 makes the test stricter, so the bound stays sound). Conclusions during search are computed under the RD8 prior; final conclusions, losses and flips are verified once on test. Common modules (edit loop, judges, strategies, verification) are class-independent; each model class supplies an adapter: edit operations, certificate, prior conclusions, symbolic view. Classes: linear/GLM (exact, reference), additive GAM/NAM (exact 1-D certificates, main), small MLPs (sound but loose bounds, extension), tree ensembles (later).
+
 ## Definitions
 Let F be the declared hypothesis class (initially all realizable functions of a fixed MLP architecture), f0 a pretrained reference, and P the predictive distribution.
 
