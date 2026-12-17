@@ -62,3 +62,11 @@ Queries taken from the first R21 rows available (all linear): 6 reachable (oracl
 
 Controls: 0 test hits in 8 runs. Mean passes to a test hit: symbolic 30, weights 23 (budget 80 vs rw 400).
 Reading (6 queries, one benchmark; not evidence either way): symbolic >= weights on every query; LLM at 80 passes about matches rw at 400; no LLM win where rw fails (linear 300 dec:8+ missed by all). Weights view twice flipped order:2>0 under the prior but not on test (correlated pair, prior importance assumes independence).
+
+## R23 — context-free Opus 5.5 sub-agents as proposer (no API cost)
+Queries: the 9 R21 conclusions that the data-using oracle broke on test while the label-free random walk missed them in 5 of 5 runs. Proposer: a new general-purpose sub-agent per round (no conversation context), allowed two tool calls (read the prompt file, write the answer file); all 27 agents used exactly 2. Same prompt as R22 (symbolic view, real feature names), 6 proposals per call, 3 calls per query, prior stationary judge, verified on test. Harness: run_r23_agent.py (file-driven, replays answers deterministically). Raw: results/r23_agent/results.json, prompts and answers in /tmp/r23_io (not kept).
+
+Result: 0 of 9 targets flipped (search or test). 162 proposals, 0 invalid, 26 passed the judge (16%).
+
+Check of the query set: the oracle's counterexamples for all 9 targets fail the label-free judge: rms_prior(f - f0) / sqrt(eps L0) = 1.09 to 3.50, while their search-split loss increase is 4.0-7.3%. So these targets were labelled reachable under the labelled judge but are not shown reachable under the judge the searchers used; 0/9 for random walk and Opus does not say which proposer is better. Pre-registered reading ("Opus 0-1 -> model size is not the bottleneck") does not apply: the query set was invalid.
+Cause: the independent N(0, I) prior differs from the data distribution (correlated features, non-Gaussian marginals), so rms under the prior overstates the change where data are sparse. Next: covariance-aware prior from stored training statistics, then relabel reachability with an oracle using the same judge as the searchers, and select targets reachable under that judge but missed by the random walk.
