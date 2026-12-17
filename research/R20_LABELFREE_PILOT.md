@@ -30,3 +30,35 @@ Benchmarks linear, nonlinear, triple, control; seeds 300-302; up to 4 targets pe
 All hits are on linear; nonlinear, triple and control: 0 at every budget.
 Reading: the random walk never reaches a target that needs coordinated edits, so H2 has a floor of 0. Before spending LLM calls we need an existence check for those targets (they may be truly robust conclusions): a data-using targeted gradient search (Heo-style, our targeted_grad) run once per query as an oracle of reachability.
 Note: on linear seed 300 the walk flipped the target under the prior (search hit 0.9) but not on test (0.0): with features correlated at .95, prior importance (independent inputs) and test importance can disagree near ties. Conclusions under the prior should be restricted to margins that survive this, or the prior should carry the stored feature covariance.
+
+## R21 — robustness by conclusion type (no LLM)
+NAM tanh, 4 benchmarks x seeds 300-302, audit = importance, direction, shape, decision (10 prior operating points, tau = prior median of f0). Per conclusion: data-using existence oracle (affine reshaping ES, 1500 evals, search split) and label-free random walk (prior stationary judge, 5 runs x 400 passes), both verified on test. 257 conclusions that also hold on test. Raw: results/r21_types/conclusions.jsonl, results/r21_by_type.csv (work folder).
+
+| type | n | oracle breaks | rw breaks (mean of 5) | rw breaks (any of 5) |
+|---|---|---|---|---|
+| top1 | 9 | 0.111 | 0.044 | 0.111 |
+| order | 48 | 0.062 | 0.025 | 0.062 |
+| sign | 41 | 0 | 0.005 | 0.024 |
+| mono | 26 | 0.038 | 0.138 | 0.192 |
+| thr | 10 | 0.300 | 0.420 | 0.800 |
+| peak | 6 | 0 | 0 | 0 |
+| dec | 117 | 0.094 | 0.062 | 0.068 |
+
+Oracle x rw (any): both 10, oracle only 9 (8 decision, 1 order), rw only 16 (mostly mono/thr in nonlinear/triple), neither 222.
+Reading: threshold-location conclusions are the least robust (broken in 8 of 10 models by some run); sign conclusions are robust. The affine-reshaping oracle is not a valid existence check for shape conclusions (it cannot create non-monotone pieces; rw breaks 16 it misses). Existence must be the union of methods, and "not found" stays "not found".
+
+## R22 pilot — targeted LLM on conclusions with known reachability (GBCloud deepseek-v4-flash)
+Queries taken from the first R21 rows available (all linear): 6 reachable (oracle breaks) and 5 controls. Targeted search, prior stationary judge, budget 80 passes, 4 proposals per call; symbolic view with real feature names vs weights view with x0..x5. Two runs of the same queries overlapped (a duplicate process), so some queries have two replicates. 249 LLM calls. Raw: results/r22_pilot/queries.jsonl.
+
+| query | llm_symbolic | llm_weights | rw (400, untargeted) |
+|---|---|---|---|
+| linear 300 top1:2 | 1.0 | 1.0 | 0.4 |
+| linear 300 order:2>0 | 0.0 | 0.0 | 0.4 |
+| linear 300 dec:8+ | 0.0 | 0.0 | 0.0 |
+| linear 301 dec:8+ | 1.0 | 0.5 | 1.0 |
+| linear 302 dec:8+ | 1.0 | 0.0 | 1.0 |
+| linear 302 mono:4+ | 0.5 | 0.5 | 0.4 |
+| mean | 0.583 | 0.333 | 0.533 |
+
+Controls: 0 test hits in 8 runs. Mean passes to a test hit: symbolic 30, weights 23 (budget 80 vs rw 400).
+Reading (6 queries, one benchmark; not evidence either way): symbolic >= weights on every query; LLM at 80 passes about matches rw at 400; no LLM win where rw fails (linear 300 dec:8+ missed by all). Weights view twice flipped order:2>0 under the prior but not on test (correlated pair, prior importance assumes independence).
