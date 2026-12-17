@@ -22,6 +22,7 @@ OPS = {
     "shift_unit": {"feature": ("feature",), "unit": ("unit",), "delta": ("float", -2.0, 2.0)},
     "scale_unit_output": {"feature": ("feature",), "unit": ("unit",), "factor": ("float", -3.0, 3.0)},
     "shift_bias": {"delta": ("float", -2.0, 2.0)},
+    "shift_input": {"feature": ("feature",), "delta": ("float", -2.0, 2.0)},
 }
 IDENTITY = {"factor": {"scale_shape": 1.0, "smooth": 1.0, "sharpen": 1.0, "scale_unit_input": 1.0,
                        "scale_unit_output": 1.0},
@@ -31,7 +32,7 @@ MECHANISM = {"scale_shape": "rescale", "flatten": "suppress", "flip": "sign_flip
              "reinit_unit": "perturb", "zero_unit": "suppress",
              "set_unit_activation": "activation", "set_feature_activation": "activation",
              "scale_unit_input": "reshape", "shift_unit": "reshape",
-             "scale_unit_output": "rescale", "shift_bias": "offset"}
+             "scale_unit_output": "rescale", "shift_bias": "offset", "shift_input": "reshape"}
 MAX_LEN = 3
 
 
@@ -102,6 +103,8 @@ def apply(p, prog, seed):
             q["V"][j, c["unit"]] *= c["factor"]
         elif op == "shift_bias":
             q["b"] = float(q["b"] + c["delta"])
+        elif op == "shift_input":              # g_j(x) -> g_j(x - delta): curve moves right by delta
+            q["C"][j] = q["C"][j] - q["W"][j] * c["delta"]
     return q
 
 

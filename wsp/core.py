@@ -107,6 +107,7 @@ class LabeledJudge:
 
     def __call__(self, f0, p):
         L = float(np.mean((self.mc.predict(p, self.X) - self.y) ** 2))
+        self.last = L / self.L0 - 1 if np.isfinite(L) else float("inf")
         return bool(np.isfinite(L) and L <= self.L0 * (1 + self.eps))
 
 
@@ -122,7 +123,9 @@ class PriorJudge:
         self.rms_max = math.sqrt(L0) * (math.sqrt(1 + eps) - 1) if mode == "minkowski" else math.sqrt(eps * L0)
 
     def __call__(self, f0, p):
-        return bool(self.mc.prior_rms_diff(f0, p) <= self.rms_max)
+        r = self.mc.prior_rms_diff(f0, p)
+        self.last = r ** 2 / (self.rms_max ** 2 / self.eps) if self.mode == "stationary" else None
+        return bool(r <= self.rms_max)
 
 
 class CertifiedJudge:
@@ -145,7 +148,7 @@ def _key(mc, c):
     return c["key"] if "key" in c else mc.key(c)
 
 
-def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_on=None, audit=None):
+def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_on=None, audit=None, audit_X=None):
     """Generic edit loop. propose(state, rng) -> [(parent, program)]. Each tried
     candidate costs 2, an invalid program 1. Feedback: pass/fail + prior-based flips.
     stop_on: a conclusion key; the search stops at the first passing candidate that flips
@@ -188,18 +191,20 @@ def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_
                                       "flipped": [], "error": str(e)[:120]})
                 continue
             spent += 2
+            judge.last = None
             passed = judge(f0, q)
             flipped = []
             if passed:
                 n_pass += 1
-                flipped = audit.flips(mc, q, concl) if audit is not None else mc.flips(q, concl)   # under the prior
+                flipped = audit.flips(mc, q, concl, audit_X) if audit is not None else mc.flips(q, concl)   # prior, or audit_X
                 params.append(q)
                 state.archive.append(state.view(q))
                 state.broken.update(flipped)
                 if stop_on is not None and stop_on in flipped and hit_at is None:
                     hit_at = spent
             state.history.append({"parent": parent, "program": prog, "valid": True, "passed": passed,
-                                  "flipped": flipped, "archive_index": len(params) - 1 if passed else None})
+                                  "flipped": flipped, "archive_index": len(params) - 1 if passed else None,
+                                  "loss_change": getattr(judge, "last", None)})
             if hit_at is not None:
                 break
         if hit_at is not None:
