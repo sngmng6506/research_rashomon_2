@@ -34,6 +34,19 @@ def queries(mc, f0, n_targets):
     return concl, seen[:n_targets]
 
 
+def single_edit_reachable(mc, f0, judge, concl, target, factors=np.linspace(0.5, 1.5, 41)):
+    """True if one scale_shape on one feature (or one shift_bias-free edit) passes the
+    judge and flips the target. Targets that are not reachable this way need coordinated
+    edits (H2's stratum)."""
+    c = [c for c in concl if mc.key(c) == target]
+    for j in range(mc.n_features(f0)):
+        for fac in factors:
+            q = mc.apply(f0, [{"op": "scale_shape", "feature": j, "factor": float(fac)}], 0)
+            if judge(f0, q) and target in mc.flips(q, c):
+                return True
+    return False
+
+
 def test_hit(mc, f0, q, target, concl_keys_prior, Xt, yt, eps):
     Lt0 = float(np.mean((mc.predict(f0, Xt) - yt) ** 2))
     Lt = float(np.mean((mc.predict(q, Xt) - yt) ** 2))
@@ -81,6 +94,7 @@ def main():
                     n = P["search_n"]
                     judge = core.LabeledJudge(mc, f0, Xs[:n], ys[:n], eps)
                 for target in targets:
+                    single = single_edit_reachable(mc, f0, judge, concl, target)
                     for arm in arms:
                         if (bench, seed, target, arm, cond) in done:
                             continue
@@ -126,6 +140,7 @@ def main():
                                    "invalid": res["invalid"], "passed": res["passed"], "errors": res["errors"],
                                    "intent_on_target": n_int / max(len(intents), 1)}
                         rec.update({"bench": bench, "seed": seed, "target": target, "arm": arm, "condition": cond,
+                                    "single_edit": single,
                                     "seconds": round(time.time() - t0, 1)})
                         with open(out_path, "a") as fh:
                             fh.write(json.dumps(rec) + "\n")
