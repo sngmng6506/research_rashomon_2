@@ -176,8 +176,14 @@ class AdditiveClass(core.ModelClass):
         return np.array([float(np.sum(core.GH_W * symbolic.shape_on_grid(p, j, core.GH_X) * core.GH_X))
                          for j in range(p["W"].shape[0])])
 
-    def describe(self, p):
-        return symbolic.text(p)
+    def describe(self, p, view="symbolic", names=None):
+        if view == "symbolic":
+            return symbolic.text(p, names) if names is not None else symbolic.text(p)
+        d, h = p["W"].shape
+        lines = [f"  feature {j}: " + "; ".join(
+            f"u{u}:W={p['W'][j, u]:.2f},C={p['C'][j, u]:.2f},V={p['V'][j, u]:.3f},{nam.ACTS[p['A'][j, u]]}"
+            for u in range(h)) for j in range(d)]
+        return "\n".join(lines + [f"  bias b={p['b']:.3f}"])
 
 
 CLASSES = {"linear": LinearClass, "additive": AdditiveClass}

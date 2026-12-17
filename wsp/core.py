@@ -151,6 +151,7 @@ def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_
             if spent + 2 > budget:
                 break
             n_prop += 1
+            parent, prog = None, None
             try:
                 parent, prog = int(it[0]), it[1]
                 if not 0 <= parent < len(params):
@@ -159,7 +160,7 @@ def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_
             except Exception as e:
                 n_invalid += 1
                 spent += 1
-                state.history.append({"parent": None, "program": None, "valid": False, "passed": False,
+                state.history.append({"parent": parent, "program": prog, "valid": False, "passed": False,
                                       "flipped": [], "error": str(e)[:120]})
                 continue
             spent += 2
