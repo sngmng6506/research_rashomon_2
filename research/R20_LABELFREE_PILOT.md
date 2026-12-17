@@ -70,3 +70,23 @@ Result: 0 of 9 targets flipped (search or test). 162 proposals, 0 invalid, 26 pa
 
 Check of the query set: the oracle's counterexamples for all 9 targets fail the label-free judge: rms_prior(f - f0) / sqrt(eps L0) = 1.09 to 3.50, while their search-split loss increase is 4.0-7.3%. So these targets were labelled reachable under the labelled judge but are not shown reachable under the judge the searchers used; 0/9 for random walk and Opus does not say which proposer is better. Pre-registered reading ("Opus 0-1 -> model size is not the bottleneck") does not apply: the query set was invalid.
 Cause: the independent N(0, I) prior differs from the data distribution (correlated features, non-Gaussian marginals), so rms under the prior overstates the change where data are sparse. Next: covariance-aware prior from stored training statistics, then relabel reachability with an oracle using the same judge as the searchers, and select targets reachable under that judge but missed by the random walk.
+
+## R24 — does target-specific math help? valid/test setting, min-loss objective (exploratory)
+Setting (proposed RD12, not yet recorded as a decision): auditor has validation (search split) and test (val split); objective per target = smallest validation loss increase among candidates that flip it (cap +30%); every tried candidate is reported to the proposer with its validation loss increase and flips; conclusions computed on validation inputs; best candidate verified once on test. Proposer: context-free Opus 5.5 sub-agent per round (30 agents, all used exactly 2 tool calls), 3 rounds x 6 proposals = 36 passes. Arms: sym (symbolic view) vs math (sym + target quantities and exact edit effects, wsp/math_hints.py). New op shift_input. Same real feature names in both arms. Random walk with the same judge: 20 runs at 36 passes and 20 at 400 passes. Raw: results/r24_agent/results.json, results/r24_agent/r24_rw_baseline.csv.
+
+Loss increase needed to flip the target (validation / test, flip confirmed on test):
+
+| target | sym (36) | math (36) | rw 36: runs that found it | rw 400: found, median test | rw 400: best of 20 runs (test) |
+|---|---|---|---|---|---|
+| triple 302 dec:8+ | 8.5% / 9.0% | 5.9% / 5.6% | 1 of 20 | 11 of 20, ~13% valid | 7.1% |
+| nonlinear 300 dec:0- | none | 17.6% / 16.1% | 1 of 20 | 5 of 20, ~25% valid | 10.7% |
+| nonlinear 301 order:2>4 | 10.5% / 10.9% | 8.3% / 8.4% | 1 of 20 | 4 of 20, ~16% valid | 13.6% |
+| triple 301 dec:5- | none | none | 0 | 0 | none |
+| nonlinear 301 thr:0 | 1.5% valid, not on test | 1.5% valid, not on test | flips on valid, 0 on test | flips on valid, 0 on test | none on test |
+(linear 300 order:2>0 was not a validation conclusion and was dropped.)
+
+Reading (one run per arm, 4 usable targets, synthetic data; development evidence only):
+- math <= sym on every target that anyone broke on test (5.6 vs 9.0, 16.1 vs none, 8.4 vs 10.9).
+- At equal budget (36 passes) the random walk found these flips in 1 of 20 runs; the LLM arms found 3 (math) and 2 (sym) of 4.
+- With 11x the budget (400 passes), the random walk's typical run needed more loss than the math arm on all 3; its best of 20 runs (8,000 passes in total) beat math on 1 of 3 (dec:0-: 10.7% vs 16.1%).
+- Threshold-location flips on validation did not carry to test for any method: location conclusions need a tolerance tied to how well validation pins the location (bootstrap), or they report noise.

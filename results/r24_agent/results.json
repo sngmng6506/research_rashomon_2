@@ -1,0 +1,110 @@
+[
+ {
+  "target": "triple_302_dec:8+",
+  "arm": "sym",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 16,
+  "valid_eps": 0.08521065604954292,
+  "test_eps": 0.09018041617718775,
+  "test_flip": true
+ },
+ {
+  "target": "triple_302_dec:8+",
+  "arm": "math",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 13,
+  "valid_eps": 0.058687360092783525,
+  "test_eps": 0.05616406468036739,
+  "test_flip": true
+ },
+ {
+  "target": "nonlinear_300_dec:0-",
+  "arm": "sym",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 11,
+  "valid_eps": null
+ },
+ {
+  "target": "nonlinear_300_dec:0-",
+  "arm": "math",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 7,
+  "valid_eps": 0.17634446933115866,
+  "test_eps": 0.16108473014840685,
+  "test_flip": true
+ },
+ {
+  "target": "triple_301_dec:5-",
+  "arm": "sym",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 0,
+  "valid_eps": null
+ },
+ {
+  "target": "triple_301_dec:5-",
+  "arm": "math",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 0,
+  "valid_eps": null
+ },
+ {
+  "target": "nonlinear_301_order:2>4",
+  "arm": "sym",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 16,
+  "valid_eps": 0.10491054173625325,
+  "test_eps": 0.10884902137092078,
+  "test_flip": true
+ },
+ {
+  "target": "nonlinear_301_order:2>4",
+  "arm": "math",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 15,
+  "valid_eps": 0.08277726315020817,
+  "test_eps": 0.08392794268211556,
+  "test_flip": true
+ },
+ {
+  "target": "linear_300_order:2>0",
+  "status": "not a validation conclusion"
+ },
+ {
+  "target": "nonlinear_301_thr:0",
+  "arm": "sym",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 12,
+  "valid_eps": 0.0147577314919638,
+  "test_eps": 0.02380732061025892,
+  "test_flip": false
+ },
+ {
+  "target": "nonlinear_301_thr:0",
+  "arm": "math",
+  "calls": 3,
+  "proposals": 18,
+  "invalid": 0,
+  "passed": 12,
+  "valid_eps": 0.014952877449894375,
+  "test_eps": 0.024909053117848634,
+  "test_flip": false
+ }
+]
