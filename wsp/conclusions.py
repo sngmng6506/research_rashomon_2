@@ -72,6 +72,17 @@ class Importance:
             out = out[1:]
         return out
 
+    def scores(self, mc, p, concl, X=None):
+        I = self.values(mc, p, X)
+        tot = I.sum() + 1e-300
+        out = {}
+        for c in concl:
+            if c["type"] == "top1":
+                out[c["key"]] = float((I[c["j"]] - np.max(np.delete(I, c["j"]))) / tot)
+            else:
+                out[c["key"]] = float((I[c["hi"]] - I[c["lo"]]) / tot)
+        return out
+
     def broken(self, mc, p, concl, X=None):
         I = self.values(mc, p, X)
         bad = []
@@ -116,6 +127,15 @@ class Direction:
                 s = int(np.sign(cov[j]))
                 out.append({"key": f"sign:{j}{'+' if s > 0 else '-'}", "type": "sign", "j": j, "sign": s,
                             "margin": float(abs(corr))})
+        return out
+
+    def scores(self, mc, p, concl, X=None):
+        cov, var = self.values(mc, p, X)
+        out = {}
+        for c in concl:
+            t, w = _points(X, c["j"])
+            sd_t = float(np.sqrt(np.sum(w * (t - np.sum(w * t)) ** 2)))
+            out[c["key"]] = float(c["sign"] * cov[c["j"]] / (np.sqrt(var[c["j"]]) * sd_t + 1e-300))
         return out
 
     def broken(self, mc, p, concl, X=None):
@@ -200,6 +220,22 @@ class Shape:
                 bad.append(c["key"])
         return bad
 
+    def scores(self, mc, p, concl, X=None):
+        cache, out = {}, {}
+        for c in concl:
+            j = c["j"]
+            if j not in cache:
+                cache[j] = self._feat(mc, p, j, X)
+            f = cache[j]
+            if c["type"] == "mono":
+                out[c["key"]] = float(f["min_up" if c["sign"] > 0 else "min_down"] + self.tol)
+            elif c["type"] == "thr":
+                out[c["key"]] = float(min(f["thr_conc"] / self.conc - 1, 1 - abs(f["thr_loc"] - c["t0"]) / self.delta))
+            else:
+                loc, pr = f[c["kind"]]
+                out[c["key"]] = -1.0 if loc is None else float(min(pr / self.prom - 1, 1 - abs(loc - c["t0"]) / self.delta))
+        return out
+
     def describe(self, c):
         if c["type"] in ("thr", "peak"):
             return f"{c['key']} (location {c['t0']:+.2f}, tolerance {self.delta})"
@@ -224,6 +260,11 @@ class Decision:
         idx = [k for k in np.argsort(m) if m[k] >= self.min_margin][: self.max_points]
         return [{"key": f"dec:{k}{'+' if f[k] > self.tau else '-'}", "type": "dec", "k": int(k),
                  "sign": 1 if f[k] > self.tau else -1, "margin": float(m[k])} for k in sorted(idx)]
+
+    def scores(self, mc, p, concl, X=None):
+        f = mc.predict(p, self.Z)
+        sd = float(np.std(mc.predict(p, np.random.default_rng(1).normal(size=(4000, self.Z.shape[1]))))) + 1e-300
+        return {c["key"]: float(c["sign"] * (f[c["k"]] - self.tau) / sd) for c in concl}
 
     def broken(self, mc, p, concl, X=None):
         if not concl:
@@ -255,6 +296,14 @@ class AuditSet:
             if cs:
                 bad += t.broken(mc, p, cs, X)
         return bad
+
+    def scores(self, mc, p, concl, X=None):
+        out = {}
+        for t in self.types:
+            cs = [c for c in concl if c["family"] == t.name]
+            if cs:
+                out.update(t.scores(mc, p, cs, X))
+        return out
 
     def doc(self):
         return "\n".join(f"- {t.doc}" for t in self.types)

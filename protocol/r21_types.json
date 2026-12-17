@@ -1,0 +1,9 @@
+{
+ "id": "R21-TYPES",
+ "kind": "exploratory: Rashomon robustness by conclusion type on NAM, label-free random walk vs data-using existence oracle, verified on test; no LLM",
+ "n_per_split": 2000, "hidden_per_feature": 16, "f0_steps": 6000, "f0_lr": 0.01, "activation": "tanh",
+ "benchmarks": ["linear", "nonlinear", "triple", "control"], "seeds": [300, 301, 302],
+ "eps": 0.08, "budget_passes": 400, "n_rw": 5, "oracle_evals": 1500,
+ "decision_points": 10, "decision_seed": 7,
+ "audit": "Importance(min_share .05, min_gap .1), Direction(min_share .05, min corr .2), Shape(min_share .05, delta .3, tol .05, conc 2, prom .1), Decision(10 prior points, tau = prior median of f0, min margin .05)"
+}
