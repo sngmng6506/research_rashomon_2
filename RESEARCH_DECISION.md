@@ -47,6 +47,9 @@ Hypotheses for using an LLM (performance alone is not the reason), each with the
 If all fail, the remaining LLM role is writing a reusable search strategy once (FunSearch transfer gain, R16/R17).
 Label-free judges after the R20 pilot (certified worst case is sound but admits ~2% of the eps budget): add a prior judge on rms_{x~N(0,I)}|f - f0| with two thresholds, conservative Minkowski sqrt(L0)(sqrt(1+eps)-1) and stationary-f0 sqrt(eps L0) (assumes residuals orthogonal to the edit); test precision tells which assumption holds.
 
+## RD11 — Conclusion-type audit, independent of model class (2026-12-17)
+User decision: the framework is a Rashomon robustness audit per conclusion type, not an audit of one XAI model family. Conclusion types are modules separate from model-class adapters (wsp/conclusions.py): importance (top1, order), direction (sign), shape (monotone, threshold location, interior optimum location) and decision (prediction vs a declared threshold at declared operating points). Each type emits only conclusions that hold for f0 with a declared margin (fixes prior-vs-test disagreement near ties). Types use two adapter primitives: the effect curve of a feature (NAM exact, linear exact, default partial dependence over the prior or data, so MLPs need no new conclusion code) and predict. Causal language is restricted to model-implied effects. NAM stays the main class because its effect curves are exact, so a flip reflects the model, not explainer noise; MLPs get the same conclusions through partial dependence. Interactions and anomaly-detection conclusions are deferred to the MLP stage.
+
 ## Definitions
 Let F be the declared hypothesis class (initially all realizable functions of a fixed MLP architecture), f0 a pretrained reference, and P the predictive distribution.
 

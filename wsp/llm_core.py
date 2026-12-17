@@ -26,7 +26,8 @@ def _ops_text(spec):
 
 def build_prompt(state, describe, model_doc, names, k, eps, max_feedback=12):
     target = state.target
-    concl = "\n".join(f"- {c}: {'BROKEN' if c in state.broken else 'unbroken'}" + ("   <- TARGET" if c == target else "")
+    text = getattr(state, "conclusion_text", {})
+    concl = "\n".join(f"- {text.get(c, c)}: {'BROKEN' if c in state.broken else 'unbroken'}" + ("   <- TARGET" if c == target else "")
                       for c in state.conclusions)
     # parents: reference + up to 2 passing candidates that flipped most (target first)
     passed = [(h["archive_index"], h["flipped"]) for h in state.history if h.get("passed")]
@@ -47,7 +48,8 @@ Candidate parents you may edit:
 
 Conclusions of the reference model:
 {concl}
-Key format: top1:j = feature j has the largest importance (variance of g_j under standardized inputs); order:a>b = importance(a) >= importance(b); sign:j+ / sign:j- = monotone direction of feature j.
+Key format (effects are measured under standardized inputs, x_j ~ N(0, 1)):
+{getattr(state, "key_doc", "")}
 
 Command language (program = list of 1..3 commands, each a JSON object with key "op", e.g. {{"op": "scale_shape", "feature": 2, "factor": 0.9}}):
 {_ops_text(state.ops)}

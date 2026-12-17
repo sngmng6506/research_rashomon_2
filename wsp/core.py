@@ -62,6 +62,26 @@ class ModelClass:
         return f"sign:{c['j']}{'+' if c['sign'] > 0 else '-'}"
 
     _mc_cache = None
+    _bg_cache = None
+
+    def component(self, p, j, t, X=None, n_bg=500):
+        """Effect curve of feature j at points t: partial dependence over X (data) or over a
+        fixed N(0, I) sample (prior). Additive and linear adapters override with exact curves."""
+        t = np.asarray(t, float)
+        if X is not None:
+            bg = X[:n_bg]
+        else:
+            d = self.n_features(p)
+            if self._bg_cache is None or self._bg_cache.shape[1] != d:
+                self._bg_cache = np.random.default_rng(54321).normal(size=(n_bg, d))
+            bg = self._bg_cache
+        out = np.empty(len(t))
+        for s0 in range(0, len(t), 64):
+            tt = t[s0:s0 + 64]
+            B = np.repeat(bg[None], len(tt), 0)
+            B[:, :, j] = tt[:, None]
+            out[s0:s0 + 64] = self.predict(p, B.reshape(-1, bg.shape[1])).reshape(len(tt), -1).mean(1)
+        return out
 
     def prior_rms_diff(self, p0, p, n=20000):
         """Default: Monte Carlo under x ~ N(0, I) with a fixed sample (adapters may override)."""
@@ -121,7 +141,11 @@ class CertifiedJudge:
 
 
 # ------------------------------------------------------------------ search
-def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_on=None):
+def _key(mc, c):
+    return c["key"] if "key" in c else mc.key(c)
+
+
+def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_on=None, audit=None):
     """Generic edit loop. propose(state, rng) -> [(parent, program)]. Each tried
     candidate costs 2, an invalid program 1. Feedback: pass/fail + prior-based flips.
     stop_on: a conclusion key; the search stops at the first passing candidate that flips
@@ -168,7 +192,7 @@ def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_
             flipped = []
             if passed:
                 n_pass += 1
-                flipped = mc.flips(q, concl)          # prior-based (label-free)
+                flipped = audit.flips(mc, q, concl) if audit is not None else mc.flips(q, concl)   # under the prior
                 params.append(q)
                 state.archive.append(state.view(q))
                 state.broken.update(flipped)
@@ -184,11 +208,11 @@ def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_
             "passed": n_pass, "errors": n_err, "hit_at": hit_at}
 
 
-def verify_on_test(mc, f0, archive, Xt, yt, eps, box=None, sign_min_share=0.05, order_min_share=0.05):
+def verify_on_test(mc, f0, archive, Xt, yt, eps, box=None, sign_min_share=0.05, order_min_share=0.05, audit=None):
     """Final scoring on test (once): f0's conclusions from test data; a candidate counts
     if its test loss is within eps and it flips a test-defined conclusion."""
     L0 = float(np.mean((mc.predict(f0, Xt) - yt) ** 2))
-    concl = mc.conclusions(f0, Xt, sign_min_share, order_min_share)
+    concl = audit.make(mc, f0, Xt) if audit is not None else mc.conclusions(f0, Xt, sign_min_share, order_min_share)
     best, n_valid, n_cand = {}, 0, len(archive) - 1
     for q in archive[1:]:
         L = float(np.mean((mc.predict(q, Xt) - yt) ** 2))
@@ -196,12 +220,13 @@ def verify_on_test(mc, f0, archive, Xt, yt, eps, box=None, sign_min_share=0.05, 
             continue
         n_valid += 1
         e = max(0.0, L / L0 - 1)
-        for k in mc.flips(q, concl, Xt):
+        for k in (audit.flips(mc, q, concl, Xt) if audit is not None else mc.flips(q, concl, Xt)):
             best[k] = min(best.get(k, 9.0), e)
     out = {"test_concl": len(concl), "test_found": len(best),
            "test_score": sum(1 - v / eps for v in best.values()) / max(len(concl), 1),
            "candidates": n_cand, "test_valid": n_valid,
-           "precision": n_valid / n_cand if n_cand else float("nan"), "best_eps": best}
+           "precision": n_valid / n_cand if n_cand else float("nan"), "best_eps": best,
+           "test_keys": [_key(mc, c) for c in concl]}
     if box is not None:
         lo, hi = box
         out["test_in_box"] = float(np.mean(np.all((Xt >= lo) & (Xt <= hi), axis=1)))
@@ -234,10 +259,14 @@ GENERIC_RANDOM_WALK = '''def propose(state, rng):
 class GenericState:
     """What a strategy may read (RD6), for any model class: adapter-provided weight views,
     edit language, conclusions to audit, and pass/fail + flips history."""
-    def __init__(self, mc, f0, concl, budget):
+    def __init__(self, mc, f0, concl, budget, audit=None):
         self.ops = mc.ops(f0)
         self.small_ops = mc.small_ops()
-        self.conclusions = [mc.key(c) for c in concl]
+        self.conclusions = [_key(mc, c) for c in concl]
+        self.conclusion_text = {_key(mc, c): (audit.describe(c) if audit is not None else _key(mc, c)) for c in concl}
+        self.key_doc = audit.doc() if audit is not None else (
+            "- top1:j = feature j has the largest importance (variance of its effect); order:a>b = importance(a) >= importance(b)\n"
+            "- sign:j+ / sign:j- = monotone direction of feature j")
         self.archive = [mc.view(f0)]
         self.history = []
         self.broken = set()
