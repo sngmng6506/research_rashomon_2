@@ -72,6 +72,10 @@ class LinearClass(core.ModelClass):
         mn = np.sum(np.minimum(db * lo, db * hi)) + dc
         return float(max(mx, -mn))                     # exact sup of |linear function| on a box
 
+    def prior_rms_diff(self, p0, p):
+        db, dc = p["beta"] - p0["beta"], p["b"] - p0["b"]
+        return float(np.sqrt(np.sum(db ** 2) + dc ** 2))      # exact under N(0, I)
+
     def importance(self, p, X=None):
         v = np.ones(len(p["beta"])) if X is None else X.var(0)
         return p["beta"] ** 2 * v
@@ -144,6 +148,17 @@ class AdditiveClass(core.ModelClass):
             h = (hi[j] - lo[j]) / (self.n_grid - 1)
             total += float(np.max(np.abs(diff))) + self._lip_diff(p0, p, j) * h / 2
         return total
+
+    def prior_rms_diff(self, p0, p):
+        """Exact under independent N(0,1) inputs (Gauss-Hermite per feature):
+        E[(sum_j d_j + db)^2] = sum_j Var d_j + (sum_j E d_j + db)^2."""
+        var, mean = 0.0, p["b"] - p0["b"]
+        for j in range(p["W"].shape[0]):
+            dj = symbolic.shape_on_grid(p, j, core.GH_X) - symbolic.shape_on_grid(p0, j, core.GH_X)
+            m = float(np.sum(core.GH_W * dj))
+            var += float(np.sum(core.GH_W * (dj - m) ** 2))
+            mean += m
+        return float(np.sqrt(var + mean ** 2))
 
     def importance(self, p, X=None):
         if X is not None:

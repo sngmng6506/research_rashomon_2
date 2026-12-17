@@ -61,6 +61,16 @@ class ModelClass:
             return f"order:{c['hi']}>{c['lo']}"
         return f"sign:{c['j']}{'+' if c['sign'] > 0 else '-'}"
 
+    _mc_cache = None
+
+    def prior_rms_diff(self, p0, p, n=20000):
+        """Default: Monte Carlo under x ~ N(0, I) with a fixed sample (adapters may override)."""
+        d = self.n_features(p0)
+        if self._mc_cache is None or self._mc_cache.shape[1] != d:
+            self._mc_cache = np.random.default_rng(12345).normal(size=(n, d))
+        diff = self.predict(p, self._mc_cache) - self.predict(p0, self._mc_cache)
+        return float(np.sqrt(np.mean(diff ** 2)))
+
     def flips(self, p, concl, X=None):
         I, s = self.importance(p, X), self.direction(p, X)
         return [self.key(c) for c in concl if not self.holds(c, I, s)]
@@ -80,6 +90,21 @@ class LabeledJudge:
         return bool(np.isfinite(L) and L <= self.L0 * (1 + self.eps))
 
 
+class PriorJudge:
+    """Label-free judge under the RD8 input prior x ~ N(0, I): uses rms = sqrt(E_prior (f - f0)^2).
+    mode "minkowski": L(f) <= (sqrt(L0) + rms)^2, sound when test inputs follow the prior.
+    mode "stationary": L(f) ~= L0 + rms^2, assumes f0's residuals are uncorrelated with the
+    edit (first-order optimality of a trained f0); not a guarantee, checked on test."""
+    kind = "prior"
+
+    def __init__(self, mc, L0, eps, mode="minkowski"):
+        self.mc, self.eps, self.mode = mc, eps, mode
+        self.rms_max = math.sqrt(L0) * (math.sqrt(1 + eps) - 1) if mode == "minkowski" else math.sqrt(eps * L0)
+
+    def __call__(self, f0, p):
+        return bool(self.mc.prior_rms_diff(f0, p) <= self.rms_max)
+
+
 class CertifiedJudge:
     """Label-free judge (RD9): pass iff a sound bound Delta on sup_box |f - f0| gives
     (sqrt(L0) + Delta)^2 <= L0 (1 + eps), i.e. Delta <= sqrt(L0) (sqrt(1 + eps) - 1).
@@ -96,9 +121,12 @@ class CertifiedJudge:
 
 
 # ------------------------------------------------------------------ search
-def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory):
+def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory, stop_on=None):
     """Generic edit loop. propose(state, rng) -> [(parent, program)]. Each tried
-    candidate costs 2, an invalid program 1. Feedback: pass/fail + prior-based flips."""
+    candidate costs 2, an invalid program 1. Feedback: pass/fail + prior-based flips.
+    stop_on: a conclusion key; the search stops at the first passing candidate that flips
+    it (targeted query) and reports the budget spent then as hit_at."""
+    hit_at = None
     from .strategy import Rng
     rng = Rng(seed)
     state = state_factory(f0, concl, budget)
@@ -143,10 +171,16 @@ def run_search(mc, f0, judge, propose, budget, seed, concl, state_factory):
                 params.append(q)
                 state.archive.append(state.view(q))
                 state.broken.update(flipped)
+                if stop_on is not None and stop_on in flipped and hit_at is None:
+                    hit_at = spent
             state.history.append({"parent": parent, "program": prog, "valid": True, "passed": passed,
                                   "flipped": flipped, "archive_index": len(params) - 1 if passed else None})
+            if hit_at is not None:
+                break
+        if hit_at is not None:
+            break
     return {"archive": params, "spent": spent, "proposals": n_prop, "invalid": n_invalid,
-            "passed": n_pass, "errors": n_err}
+            "passed": n_pass, "errors": n_err, "hit_at": hit_at}
 
 
 def verify_on_test(mc, f0, archive, Xt, yt, eps, box=None, sign_min_share=0.05, order_min_share=0.05):
@@ -209,6 +243,7 @@ class GenericState:
         self.budget_left = budget
         self.view = mc.view
         self.d = mc.n_features(f0)
+        self.target = None          # set for a targeted query: the conclusion key to flip
 
     def unbroken(self):
         return [c for c in self.conclusions if c not in self.broken]

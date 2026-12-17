@@ -68,6 +68,39 @@ class TestAdditiveCertificate(unittest.TestCase):
         self.assertGreater(r, 0.7)
 
 
+class TestPriorJudge(unittest.TestCase):
+    def test_additive_prior_rms_matches_monte_carlo(self):
+        mc = classes.AdditiveClass()
+        p0, _ = trained_nam(5, "relu")
+        rng = np.random.default_rng(6)
+        Z = rng.normal(size=(400000, 6))
+        for _ in range(5):
+            p = nam_dsl.apply(p0, nam_dsl.random_program(rng, 6, 8), int(rng.integers(1e6)))
+            mcv = float(np.sqrt(np.mean((mc.predict(p, Z) - mc.predict(p0, Z)) ** 2)))
+            self.assertAlmostEqual(mc.prior_rms_diff(p0, p), mcv, delta=0.01 * mcv + 1e-6)
+
+    def test_linear_prior_rms_exact(self):
+        mc = classes.LinearClass()
+        p0 = {"beta": np.array([1.0, -2.0]), "b": 0.5}
+        p = {"beta": np.array([1.3, -2.0]), "b": 0.1}
+        self.assertAlmostEqual(mc.prior_rms_diff(p0, p), 0.5)
+
+    def test_targeted_stop(self):
+        from wsp.strategy import compile_strategy
+        mc = classes.LinearClass()
+        rng = np.random.default_rng(0)
+        X = rng.normal(size=(500, 3)); y = X @ np.array([1.0, 0.97, 0.1]) + rng.normal(size=500) * 0.3
+        p0 = mc.fit(X, y)
+        concl = mc.conclusions(p0)
+        target = "order:0>1"
+        self.assertIn(target, [mc.key(c) for c in concl])
+        judge = core.PriorJudge(mc, float(np.mean((mc.predict(p0, X) - y) ** 2)), 0.08, "stationary")
+        res = core.run_search(mc, p0, judge, compile_strategy(core.GENERIC_RANDOM_WALK), 2000, 0, concl,
+                              lambda f, c, b: core.GenericState(mc, f, c, b), stop_on=target)
+        self.assertIsNotNone(res["hit_at"])
+        self.assertIn(target, mc.flips(res["archive"][-1], concl))
+
+
 class TestGenericLoop(unittest.TestCase):
     def test_random_walk_runs_for_both_classes(self):
         from wsp.strategy import compile_strategy

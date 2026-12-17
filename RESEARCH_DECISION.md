@@ -35,6 +35,18 @@ The input region cannot be derived from weights alone (tested: active-unit hull,
 ## RD9 — Class-adapter framework; label-free search verified on test (2026-12-17)
 Paper setting: the auditor has the trained model, its preprocessing and a labeled test set that must not drive the search. Search uses no labels: a candidate passes if a certificate bounds its loss increase by epsilon, using sup_{x in box} |f(x) - f0(x)| <= Delta and L(f) <= (sqrt(L0) + Delta)^2, where L0 comes from model metadata (training loss; smaller L0 makes the test stricter, so the bound stays sound). Conclusions during search are computed under the RD8 prior; final conclusions, losses and flips are verified once on test. Common modules (edit loop, judges, strategies, verification) are class-independent; each model class supplies an adapter: edit operations, certificate, prior conclusions, symbolic view. Classes: linear/GLM (exact, reference), additive GAM/NAM (exact 1-D certificates, main), small MLPs (sound but loose bounds, extension), tree ensembles (later).
 
+## RD10 — Positioning and why an LLM (2026-12-17)
+User decision: position the work as a data-free audit, not as better counterexample search in general.
+- Counterfactual explanations (Wachter 2017) change inputs of a fixed model; recourse-under-multiplicity work (Pawelczyk 2020, Upadhyay 2021, Black 2021, Hamman 2023) tests whether counterfactuals survive model change. Neither audits explanation conclusions over the Rashomon set.
+- Explanation manipulation (Heo 2019 NeurIPS, arXiv 1902.02041; Dombrowski 2019; Slack 2020) fine-tunes weights on training data to change explanations at a small accuracy cost. This is our targeted_grad + repair baseline, which was strongest when data are available (NAM2: 13.0 of 13.3). It is the mandatory upper-bound baseline with data and is not applicable without data.
+- Claim domain: the auditor holds a deployed model and its preprocessing, searches without labels, and verifies once on a labeled test set; output is the counterexample plus a readable edit record.
+Hypotheses for using an LLM (performance alone is not the reason), each with the regime where it should and should not win:
+- H2 coordinated edits: counterexamples that need several features changed together (correlated features absorbing each other's effect) are rare for a random walk; the LLM, reading symbolic views, proposes them. Predict: targeted-query advantage on correlated benchmarks (triple), none on independent ones (linear).
+- H4 no data: without labels or with few search samples there is no data-derived direction, so prior knowledge is the only guidance. Predict: LLM advantage grows as search data shrinks; tie when search data are plentiful.
+- H3 semantics: with meaningful feature names on real data the LLM finds counterexamples a domain expert finds plausible. Needs a real dataset; synthetic names showed no effect (LLM_G1_DEV).
+If all fail, the remaining LLM role is writing a reusable search strategy once (FunSearch transfer gain, R16/R17).
+Label-free judges after the R20 pilot (certified worst case is sound but admits ~2% of the eps budget): add a prior judge on rms_{x~N(0,I)}|f - f0| with two thresholds, conservative Minkowski sqrt(L0)(sqrt(1+eps)-1) and stationary-f0 sqrt(eps L0) (assumes residuals orthogonal to the edit); test precision tells which assumption holds.
+
 ## Definitions
 Let F be the declared hypothesis class (initially all realizable functions of a fixed MLP architecture), f0 a pretrained reference, and P the predictive distribution.
 
