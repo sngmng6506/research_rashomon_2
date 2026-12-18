@@ -28,7 +28,7 @@ Common view: f(x) = b0 + sum_u v_u * act_u(w_u . x + c_u). NAM = every unit has 
 | Op | Effect | Subsumes (old DSL) |
 |---|---|---|
 | scale_out(U, a), a in [-3, 3] | v_u *= a | scale_shape, flatten (a=0), flip (a=-1), zero_unit, scale_unit_output |
-| scale_in(U, j, a), a in [-3, 3]; j = "all" allowed | w_uj *= a (j=all: all of w_u) | scale_unit_input, sharpen, smooth |
+| scale_in(U, j, a), a in [-3, 3]; j = "all" allowed | w_uj *= a (j=all: pre-activation scaling, w_u and c_u *= a, centres stay put) | scale_unit_input, sharpen, smooth |
 | shift_in(U, j, d), d in [-2, 2] | curve moves along feature j: c_u -= w_uj * d | shift_input |
 | shift_unit(U, d), d in [-2, 2] | c_u += d | shift_unit |
 | shift_bias(d), d in [-2, 2] | b0 += d | shift_bias |
