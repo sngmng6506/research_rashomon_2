@@ -161,8 +161,8 @@ class Shape:
     def __init__(self, min_share=0.05, delta=0.3, tol=0.05, conc=2.0, prom=0.1):
         self.min_share, self.delta, self.tol, self.conc, self.prom = min_share, delta, tol, conc, prom
 
-    def _feat(self, mc, p, j, X):
-        t = _grid(X, j)
+    def _feat(self, mc, p, j, X, rng=None):
+        t = _grid(X, j) if rng is None else np.linspace(rng[0], rng[1], 81)
         g = mc.component(p, j, t, X)
         s = np.diff(g) / np.diff(t)
         tm = 0.5 * (t[1:] + t[:-1])
@@ -187,28 +187,31 @@ class Shape:
         for j in range(mc.n_features(f0)):
             if share[j] < self.min_share:
                 continue
-            f = self._feat(mc, f0, j, X)
+            t = _grid(X, j)
+            rng = (float(t[0]), float(t[-1]))
+            f = self._feat(mc, f0, j, X, rng)
             for sgn, key in ((1, "min_up"), (-1, "min_down")):
                 if f[key] >= -self.tol:
                     out.append({"key": f"mono:{j}{'+' if sgn > 0 else '-'}", "type": "mono", "j": j, "sign": sgn,
-                                "margin": float(f[key] + self.tol)})
+                                "margin": float(f[key] + self.tol), "range": rng})
             if f["thr_conc"] >= self.conc:
                 out.append({"key": f"thr:{j}", "type": "thr", "j": j, "t0": f["thr_loc"],
-                            "margin": float(f["thr_conc"] / self.conc - 1)})
+                            "margin": float(f["thr_conc"] / self.conc - 1), "range": rng})
             for kind in ("peak+", "peak-"):
                 loc, pr = f[kind]
                 if loc is not None and pr >= self.prom:
                     out.append({"key": f"peak:{j}{kind[-1]}", "type": "peak", "j": j, "kind": kind, "t0": loc,
-                                "margin": float(pr / self.prom - 1)})
+                                "margin": float(pr / self.prom - 1), "range": rng})
         return out
 
     def broken(self, mc, p, concl, X=None):
         cache, bad = {}, []
         for c in concl:
             j = c["j"]
-            if j not in cache:
-                cache[j] = self._feat(mc, p, j, X)
-            f = cache[j]
+            ck = (j, tuple(c.get("range", ())))
+            if ck not in cache:
+                cache[ck] = self._feat(mc, p, j, X, c.get("range"))
+            f = cache[ck]
             if c["type"] == "mono":
                 ok = f["min_up" if c["sign"] > 0 else "min_down"] >= -self.tol
             elif c["type"] == "thr":
@@ -224,9 +227,10 @@ class Shape:
         cache, out = {}, {}
         for c in concl:
             j = c["j"]
-            if j not in cache:
-                cache[j] = self._feat(mc, p, j, X)
-            f = cache[j]
+            ck = (j, tuple(c.get("range", ())))
+            if ck not in cache:
+                cache[ck] = self._feat(mc, p, j, X, c.get("range"))
+            f = cache[ck]
             if c["type"] == "mono":
                 out[c["key"]] = float(f["min_up" if c["sign"] > 0 else "min_down"] + self.tol)
             elif c["type"] == "thr":

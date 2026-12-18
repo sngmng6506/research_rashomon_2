@@ -64,6 +64,12 @@ class HeadClass:
         # violation if the linear functional can reach the opposite sign
         return (center - spread < 0) if sign > 0 else (center + spread > 0)
 
+    def decision_violation(self, phi, tau, sign, eps):
+        """phi: head features at the operating point (length d*h+1); prediction = phi @ beta."""
+        center = float(phi @ self.beta_ls) - tau
+        spread = self.radius(eps) * np.linalg.norm(self.T.T @ phi)
+        return (center - spread < 0) if sign > 0 else (center + spread > 0)
+
     def eps_star(self, concl, eps_max, tol=1e-4):
         """Smallest eps in [0, eps_max] with a violating member; inf if none."""
         def viol(e):
@@ -71,6 +77,8 @@ class HeadClass:
                 return self.order_violation(concl["hi"], concl["lo"], e)
             if concl["type"] == "sign":
                 return self.sign_violation(concl["j"], concl["sign"], e)
+            if concl["type"] == "dec":
+                return self.decision_violation(concl["phi"], concl["tau"], concl["sign"], e)
             j = concl["j"]
             return any(self.order_violation(j, k, e) for k in range(self.d) if k != j)
         if not viol(eps_max):

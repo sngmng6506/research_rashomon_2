@@ -119,7 +119,8 @@ class AdditiveClass(core.ModelClass):
         return {"scale_shape": ("factor", 0.85, 1.15), "smooth": ("factor", 0.85, 1.0),
                 "sharpen": ("factor", 1.0, 1.15), "perturb_shape": ("sigma", 0.0, 0.15),
                 "scale_unit_input": ("factor", 0.85, 1.15), "shift_unit": ("delta", -0.2, 0.2),
-                "scale_unit_output": ("factor", 0.85, 1.15), "shift_bias": ("delta", -0.05, 0.05)}
+                "scale_unit_output": ("factor", 0.85, 1.15), "shift_bias": ("delta", -0.05, 0.05),
+                "shift_input": ("delta", -0.2, 0.2)}
 
     def apply(self, p, prog, seed):
         try:

@@ -47,7 +47,7 @@ def target_math(mc, audit, target_c, X):
         if fam == "shape":
             S = [ty for ty in audit.types if ty.name == "shape"][0]
             j = target_c["j"]
-            f = S._feat(mc, p, j, X)
+            f = S._feat(mc, p, j, X, target_c.get("range"))
             if t == "thr":
                 return (f"feature {j}: steepest change at x = {f['thr_loc']:+.3f} (reference t0 = {target_c['t0']:+.3f}, tolerance {S.delta}); "
                         f"steepness ratio {f['thr_conc']:.2f} (threshold conclusion needs >= {S.conc}). Breaks if the location moves by more than "
