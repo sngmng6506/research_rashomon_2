@@ -80,3 +80,6 @@
 
 ## 2026-12-18 - Action space fixed
 - User: fix the defined action space (UA-DSL) for R27 and main experiments; defined vs free-form direct weight editing is a later experiment.
+
+## 2026-12-18 - MLPClass adapter
+- wsp/mlp_class.py (one hidden layer): UA-DSL apply, sound unit-wise sup_diff (tanh/relu/gelu/silu), PD-based importance/direction (RD11), describe (weights/symbolic). tests/test_mlp_class.py (7 tests): sup_diff soundness on random programs and corners, linear-limit importance/direction, independent PD check, flips, search loop. wsp/strategy.py: guarded the POSIX-only resource import so Rng/State and run_search work on Windows (sandboxed strategies still need fork); generic random walk and prompt op text handle the selector arg types. 29 tests pass (ua_dsl, mlp_class, nam, classes). Next: PD-based hints (proposed, pending decision), MLP benchmarks, G1 calibration.

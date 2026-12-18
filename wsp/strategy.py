@@ -7,7 +7,11 @@ AST check. RD6: the strategy sees weights, conclusions to audit, the DSL and, pe
 tried candidate, only pass/fail of the epsilon test and the flipped conclusions.
 No data statistics or loss values reach it. RD5: no repair; data is never fitted.
 """
-import ast, math, multiprocessing as mp, resource, time, types, traceback
+import ast, math, multiprocessing as mp, time, types, traceback
+try:
+    import resource      # POSIX only; sandboxed strategies need fork, Rng/State work without it
+except ImportError:
+    resource = None
 import numpy as np
 from . import nam, nam_dsl
 

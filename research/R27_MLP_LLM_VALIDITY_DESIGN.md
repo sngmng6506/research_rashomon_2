@@ -40,6 +40,8 @@ Size: the discrete choice per command is op (5) x selector x feature, roughly 5 
 
 Soundness: sup_diff upper bound per unit via Lipschitz constants of act (LIP table in wsp/classes.py), exactly as for NAM; the ops change only (v_u, w_u, c_u, b0), so |v' a(w'x+c') - v a(w x+c)| is bounded unit-wise.
 
+Decision (2026-12-18, user): R27 and the main experiments fix the action space to UA-DSL for every arm. Free-form direct weight editing (LLM writes parameter/value lists) versus a defined action space is a separate later experiment (llm_free vs llm_ua; non-LLM arms in raw weight space), not part of R27.
+
 Continuity: results from R16-R25 used the old DSL and stay labelled "old DSL". Because UA-DSL subsumes the useful old ops, one extra check is to re-run R24/R25 NAM targets with UA-DSL (non-LLM arms only, no tokens) to confirm that the reduction does not lose reachable flips (target: UA-DSL planner flips >= the old-DSL planner on the same targets).
 
 ## Arms (all at 36 labelled passes unless noted)

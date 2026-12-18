@@ -18,6 +18,10 @@ def _ops_text(spec):
     def arg(s):
         if s[0] in ("feature", "unit"):
             return f"int {s[1]}..{s[2]}"
+        if s[0] == "units":
+            return f'"all", "feature:j" or a list of unit ids in {s[1]}..{s[2]}'
+        if s[0] == "feature_or_all":
+            return f'int {s[1]}..{s[2]} or "all"'
         if s[0] == "choice":
             return f"one of {list(s[1])}"
         return f"float in [{s[1]}, {s[2]}]"

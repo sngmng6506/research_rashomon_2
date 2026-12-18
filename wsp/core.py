@@ -252,6 +252,11 @@ GENERIC_RANDOM_WALK = '''def propose(state, rng):
             for arg, spec in state.ops[op].items():
                 if spec[0] in ("feature", "unit"):
                     cmd[arg] = rng.integers(spec[1], spec[2] + 1)
+                elif spec[0] == "units":
+                    r = rng.integers(0, 3)
+                    cmd[arg] = "all" if r == 0 else ("feature:" + str(rng.integers(0, state.d)) if r == 1 else [rng.integers(spec[1], spec[2] + 1)])
+                elif spec[0] == "feature_or_all":
+                    cmd[arg] = "all" if rng.integers(0, 4) == 0 else rng.integers(spec[1], spec[2] + 1)
                 elif spec[0] == "choice":
                     cmd[arg] = rng.choice(spec[1])
             cmd[name] = rng.uniform(lo, hi)
