@@ -66,6 +66,18 @@ def _triple(rng, n, q):
 GEN = {"linear": _linear, "nonlinear": _nonlinear, "control": _control, "triple": _triple}
 
 
+def _interact(rng, n, q):
+    """Independent features with a pairwise interaction (R27 MLP benchmark): partial dependence of x0, x1
+    keeps their main effects but hides the product term."""
+    X = rng.normal(size=(n, D))
+    y = 0.6 * X[:, 0] + 0.6 * X[:, 1] + 0.8 * X[:, 0] * X[:, 1] + 0.4 * np.sin(2 * X[:, 2]) + 0.2 * X[:, 3] + 0.3 * rng.normal(size=n)
+    return X, y
+
+
+FEATURES["interact"] = ["x0", "x1 (interacts with x0)", "x2 (sine)", "x3 (weak)", "x4 (irrelevant)", "x5 (irrelevant)"]
+GEN["interact"] = _interact
+
+
 def make(name, seed, n):
     """Returns dict of splits. P splits: train, search, val. Q splits: q_audit (used
     during search by Q-aware methods only), q_test (final evaluation only).

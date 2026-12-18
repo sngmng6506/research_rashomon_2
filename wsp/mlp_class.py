@@ -12,6 +12,7 @@ LIP = {"tanh": 1.0, "relu": 1.0, "gelu": 1.13, "silu": 1.1}      # sup |act'|
 ABS_MIN = {"tanh": 0.0, "relu": 0.0, "gelu": 0.18, "silu": 0.28}  # |min| of the negative lobe
 N_BG = 256
 N_T = 48
+N_GRID = 97
 
 
 def _act_bound(name, zmin, zmax):
@@ -78,6 +79,30 @@ class MLPClass(core.ModelClass):
         return float(unit.sum() + abs(p["b2"] - p0["b2"]))
 
     # ---- effect curves and conclusions (partial dependence)
+    _bg_prior = None
+
+    def component(self, p, j, t, X=None, n_bg=N_BG):
+        """Partial dependence of feature j at points t over a fixed background (first N_BG rows of X,
+        or a fixed N(0, I) sample for the prior). Exact for the unit sum: act is evaluated once per
+        (t, background row, unit). Long t arrays (> N_GRID points) are computed on a grid and
+        interpolated linearly, which is accurate for these smooth curves and keeps audits fast."""
+        t = np.asarray(t, float)
+        W, d = p["W1"], p["W1"].shape[1]
+        if X is not None:
+            bg = np.asarray(X)[:N_BG]
+        else:
+            if MLPClass._bg_prior is None or MLPClass._bg_prior.shape[1] != d:
+                MLPClass._bg_prior = np.random.default_rng(54321).normal(size=(N_BG, d))
+            bg = MLPClass._bg_prior
+        base = bg @ W.T + p["b1"] - bg[:, [j]] * W[:, j][None, :]          # (n, H) without feature j
+        g = np.linspace(t.min(), t.max(), N_GRID) if len(t) > N_GRID and t.max() > t.min() else t
+
+        def pd(points):
+            pre = base[None] + points[:, None, None] * W[:, j][None, None, :]
+            return (mlp.act(self.activation, pre) @ p["w2"]).mean(1) + p["b2"]
+
+        return pd(t) if g is t else np.interp(t, g, pd(g))
+
     def _grid(self, j, X):
         if X is None:
             return core.GH_X, core.GH_W

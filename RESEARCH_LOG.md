@@ -86,3 +86,8 @@
 
 ## 2026-12-18 - PD hints
 - wsp/pd_hints.py: class-independent hint for UA-DSL classes (margin, PD curves, probe-response table with first-order edit estimate and prior-rms cost proxy); same table feeds planner_numeric. tests/test_pd_hints.py (3 tests pass). R27 design: llm_math -> llm_pd; NAM closed-form hint kept as a separate arm. NAM adapter does not yet expose UA-DSL ops, so pd_hints works for MLPClass only so far.
+
+## 2026-12-18 - R27 G1 calibration (dev seeds 99-101, no LLM, no test split)
+- Added wsp/mlp_bench.py, wsp/ua_planner.py (planner_numeric on the shared probe table, UA-DSL random walk), benchmark 'interact', run_g1_mlp.py; MLPClass.component rewritten (fast exact PD, 0.09 s per score instead of 3 s).
+- H=32 tanh, cap +30%, 36 passes, 4 benchmarks x 3 seeds x 5 targets = 60 targets. f0_steps 6000: planner solves 34/60 (57%), 7 of them with eps <= 0.5% (f0 overfit: train 0.079 vs search 0.135). f0_steps 1500: 31/60 (52%), 4 trivial, train 0.089 vs search 0.115. Choose 1500 (less overfit) for the lock.
+- Unsolved by the planner (1500): sign 11/12, mono 9/12, dec 5/24, top1 3/3-ish, order 1/9; rw36 found nothing the planner missed (0 rw-only). Direction targets look unreachable with single ops inside the cap; coordinated (L=3) edits are where an LLM could add value (H2). Results: results/r27_g1_steps1500, results/r27_g1_steps6000.
