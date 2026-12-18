@@ -83,3 +83,6 @@
 
 ## 2026-12-18 - MLPClass adapter
 - wsp/mlp_class.py (one hidden layer): UA-DSL apply, sound unit-wise sup_diff (tanh/relu/gelu/silu), PD-based importance/direction (RD11), describe (weights/symbolic). tests/test_mlp_class.py (7 tests): sup_diff soundness on random programs and corners, linear-limit importance/direction, independent PD check, flips, search loop. wsp/strategy.py: guarded the POSIX-only resource import so Rng/State and run_search work on Windows (sandboxed strategies still need fork); generic random walk and prompt op text handle the selector arg types. 29 tests pass (ua_dsl, mlp_class, nam, classes). Next: PD-based hints (proposed, pending decision), MLP benchmarks, G1 calibration.
+
+## 2026-12-18 - PD hints
+- wsp/pd_hints.py: class-independent hint for UA-DSL classes (margin, PD curves, probe-response table with first-order edit estimate and prior-rms cost proxy); same table feeds planner_numeric. tests/test_pd_hints.py (3 tests pass). R27 design: llm_math -> llm_pd; NAM closed-form hint kept as a separate arm. NAM adapter does not yet expose UA-DSL ops, so pd_hints works for MLPClass only so far.

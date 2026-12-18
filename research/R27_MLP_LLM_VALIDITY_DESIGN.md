@@ -49,8 +49,8 @@ Continuity: results from R16-R25 used the old DSL and stay labelled "old DSL". B
 |---|---|---|
 | llm_nohint | weights summary: unit table plus PD curves under N(0,1) prior | baseline LLM |
 | llm_sym | + symbolic view of PD curves | RD7 |
-| llm_math | + numeric sensitivities of the target statistic per op on validation inputs (finite differences, no labels) | R25 analogue |
-| planner_numeric | same sensitivities, deterministic: per-op line search on the free margin, then verify best by labelled loss | decisive non-LLM control |
+| llm_pd | + PD hint (wsp/pd_hints.py): current margin, PD curves of the relevant features, probe-response table (one small UA-DSL edit -> change of margin, first-order estimate of the edit reaching margin 0, prior-rms cost proxy); validation inputs only, no labels | R25 analogue, same form for every class |
+| planner_numeric | same probe table (pd_hints.probe_table), deterministic: try the best in-range probe estimates, refine by line search on the free margin, verify the best by labelled loss | decisive non-LLM control, identical information |
 | margin_descent | label-free gradient or finite-difference descent on target margin with prior-judge penalty (free computations), top candidates verified by loss | strong generic control |
 | proxy_es | CMA-ES over op parameters with the same cost accounting | R25 control |
 | rw36, rw400 | random walk (reference for earlier runs) | continuity |
