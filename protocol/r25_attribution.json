@@ -1,23 +1,100 @@
 {
  "id": "R25-ATTRIBUTION",
- "status": "draft (not locked)",
+ "status": "locked 2026-12-18 before any LLM arm was run (non-LLM arms started earlier the same day; their results not inspected)",
  "question": "Is the R24 gain of the math-hinted LLM proposer due to the LLM or to the information it is given?",
  "setting": "valid/test: search judged on validation (search split), one final check on test (val split). Objective per target: smallest validation loss increase that flips it, cap +30%. Feature names masked (x0..x5) in all LLM arms unless *_named.",
- "n_per_split": 2000, "hidden_per_feature": 16, "f0_steps": 6000, "f0_lr": 0.01, "activation": "tanh",
- "models": [["nonlinear", 400], ["nonlinear", 401], ["triple", 400], ["triple", 401], ["linear", 400]],
- "decision_points": 10, "decision_seed": 7,
- "target_rule": [["importance", ["order", "top1"], 1], ["direction", ["sign"], 1], ["shape", ["thr", "peak", "mono"], 1], ["decision", ["dec"], 2]],
- "cap": 0.30, "budget_passes": 36, "llm_k": 6, "llm_calls": 3,
- "es_reps": 3, "rw_reps": 20,
+ "n_per_split": 2000,
+ "hidden_per_feature": 16,
+ "f0_steps": 6000,
+ "f0_lr": 0.01,
+ "activation": "tanh",
+ "models": [
+  [
+   "nonlinear",
+   400
+  ],
+  [
+   "nonlinear",
+   401
+  ],
+  [
+   "triple",
+   400
+  ],
+  [
+   "triple",
+   401
+  ],
+  [
+   "linear",
+   400
+  ]
+ ],
+ "decision_points": 10,
+ "decision_seed": 7,
+ "target_rule": [
+  [
+   "importance",
+   [
+    "order",
+    "top1"
+   ],
+   1
+  ],
+  [
+   "direction",
+   [
+    "sign"
+   ],
+   1
+  ],
+  [
+   "shape",
+   [
+    "thr",
+    "peak",
+    "mono"
+   ],
+   1
+  ],
+  [
+   "decision",
+   [
+    "dec"
+   ],
+   2
+  ]
+ ],
+ "cap": 0.3,
+ "budget_passes": 36,
+ "llm_k": 6,
+ "llm_calls": 3,
+ "es_reps": 3,
+ "rw_reps": 20,
  "api_model": "deepseek-v4-flash",
  "arms": {
-  "equal budget (36 passes)": ["opus_math (sub-agent, masked)", "ds_math (deepseek, masked)", "planner (same quantities, no LLM)", "proxy_es", "rw36"],
-  "references": ["rw400", "head_exact (exact in head class, refits output layer on validation)"]
+  "equal budget (36 passes)": [
+   "opus_math (sub-agent, masked)",
+   "ds_math (deepseek, masked)",
+   "planner (same quantities, no LLM)",
+   "proxy_es",
+   "rw36"
+  ],
+  "references": [
+   "rw400",
+   "head_exact (exact in head class, refits output layer on validation)"
+  ]
  },
  "accounting": "computations on validation inputs only are free for every method; each labelled validation loss evaluation costs 2 passes",
  "primary_test": "per target with at least one equal-budget method flipping it: LLM (opus_math) wins if its validation eps is lower than the best of planner and median proxy_es (no flip = cap). One-sided sign test over targets.",
- "decision_rule": {"LLM-centric paper": "LLM wins >= 70% of informative targets and sign test p < 0.05",
-                   "measurement-centric paper": "LLM wins <= 50%",
-                   "inconclusive": "otherwise; add targets before deciding"},
- "secondary": ["test-verified eps and flip rate per arm", "named vs masked (opus_math_named on all targets)", "deepseek vs Opus"]
+ "decision_rule": {
+  "LLM-centric paper": "LLM wins >= 70% of informative targets and sign test p < 0.05",
+  "measurement-centric paper": "LLM wins <= 50%",
+  "inconclusive": "otherwise; add targets before deciding"
+ },
+ "secondary": [
+  "test-verified eps and flip rate per arm",
+  "named vs masked (opus_math_named on all targets)",
+  "deepseek vs Opus"
+ ]
 }
