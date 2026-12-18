@@ -65,3 +65,6 @@
 - Added wsp/symbolic.py (weights-only symbolic summaries), wsp/llm_view.py (per-edit LLM under RD5/RD6 with weights or symbolic view), run_understanding.py, quota-abort in the LLM client. Protocol locked before running.
 - R18 understanding test first launch aborted: invalid programs were free in dsl_search, so an arm looped on over-long programs. Invalid programs now cost 1 pass; rerun all arms.
 - R19 prepared (no LLM used): state.symbolic(i) for strategies, symbolic example in the FunSearch prompt, 12 evolution instances; protocols r19_evo/r19_test locked (test seeds 60-79). To run after the remaining R18 pairs when the GBCloud quota resets.
+
+## 2026-12-18 - Supervisor-Skills installed
+- Copied skills to .github/skills; ran tech-paper-template after idea-evaluator (research/TECH_PAPER_SKELETON_2026-12-18.md). Contribution 3 (LLM planner) is unsupported until the equal-information baseline test; R21-R25 artifacts are not in this repo.
