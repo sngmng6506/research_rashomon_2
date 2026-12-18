@@ -151,7 +151,9 @@ CLASSES = {"mlp": MLPClass}
 def mlp_doc(activation="tanh"):
     return (f"Model: one-hidden-layer MLP, f(x) = b0 + sum_u v_u * {activation}(W_u . x + c_u); inputs are standardized "
             "(mean 0, sd 1). Units are chosen by a selector: \"all\", \"feature:j\" (units that mainly read feature j) or a "
-            "list of unit ids. Edits change weights only; nothing is trained or fitted.")
+            "list of unit ids. Edits change weights only; nothing is trained or fitted. Factors multiply a weight: "
+            "factor < 1 shrinks it, factor = 0 removes it, factor > 1 enlarges it, a negative factor reverses its sign; "
+            "a delta is added.")
 
 
 UA_EXAMPLE = '{"op": "scale_out", "units": "feature:2", "factor": 0.9}'

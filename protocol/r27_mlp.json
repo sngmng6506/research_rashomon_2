@@ -1,6 +1,6 @@
 {
  "id": "R27-MLP-LLM-VALIDITY",
- "status": "DRAFT, not locked: lock = sha256 of this file and of the prompt text (protocol/LOCK_r27.sha256) before any LLM arm is run. Non-LLM arms may run first; their results are not inspected before locking.",
+ "status": "LOCKED 2026-12-18 (sha256 in protocol/LOCK_r27.sha256) before any LLM arm of the full run; non-LLM arms were run earlier (results/r27/baselines_s*.jsonl, not inspected beyond counts). Change after the 2-target smoke (results/r27_smoke, discarded): prompt now states that a factor multiplies the weight (haiku had misread factor > 1 as shrinking). Full run: llm_pd, 1 rep (rep 0) on all 30 targets; reps 1-2 only if rep 0 is not decisive.",
  "question": "On one-hidden-layer MLPs (no closed form), does an LLM proposer with PD hints find lower-cost conclusion-flipping edits than non-LLM controls that receive the same information, at equal budget?",
  "setting": "search on the search split (validation), one final check on the val split (test). Objective per target: smallest validation loss increase that flips it, cap +30%. Features masked (x0..x5). Action space UA-DSL (wsp/ua_dsl.py), program length 1..3, no repair, no fitting.",
  "n_per_split": 2000,
