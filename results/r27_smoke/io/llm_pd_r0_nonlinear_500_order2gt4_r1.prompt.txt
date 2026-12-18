@@ -1,0 +1,71 @@
+=== SYSTEM ===
+You audit a trained model by editing its weights and activation functions. Goal: among alternative models whose loss increase stays within +30% of the reference, find the one with the SMALLEST loss increase that breaks the target conclusion order:2>4. Every tried candidate is reported with its loss increase (in %) and the conclusions it flipped; no data is shown and nothing is fitted to data. Smaller, well-aimed edits cost less. Reply with a single JSON object and nothing else.
+
+=== USER ===
+Model: one-hidden-layer MLP, f(x) = b0 + sum_u v_u * tanh(W_u . x + c_u); inputs are standardized (mean 0, sd 1). Units are chosen by a selector: "all", "feature:j" (units that mainly read feature j) or a list of unit ids. Edits change weights only; nothing is trained or fitted.
+Features: [0] x0, [1] x1, [2] x2, [3] x3, [4] x4, [5] x5
+
+Candidate parents you may edit:
+parent 0 (reference):
+  x0: importance share 4.6%, direction -0.108, effect at -2:+0.282, -1:-0.091, +0:+0.057, +1:-0.038, +2:-0.554
+  x1: importance share 65.7%, direction +0.698, effect at -2:-1.182, -1:-0.776, +0:-0.092, +1:+0.748, +2:+1.444
+  x2: importance share 18.9%, direction +0.376, effect at -2:-0.853, -1:-0.404, +0:+0.015, +1:+0.358, +2:+0.646
+  x3: importance share 2.6%, direction +0.136, effect at -2:-0.272, -1:-0.174, +0:+0.038, +1:+0.133, +2:+0.226
+  x4: importance share 7.4%, direction +0.236, effect at -2:-0.469, -1:-0.227, +0:+0.008, +1:+0.246, +2:+0.473
+  x5: importance share 0.8%, direction -0.071, effect at -2:+0.108, -1:+0.038, +0:+0.028, +1:-0.064, +2:-0.226
+  bias +0.202 (effects are partial dependence under standardized inputs, x ~ N(0,1))
+
+Conclusions of the reference model:
+- top1:1: unbroken
+- order:1>0: unbroken
+- order:2>0: unbroken
+- order:4>0: unbroken
+- order:1>2: unbroken
+- order:1>4: unbroken
+- order:2>4: unbroken   <- TARGET
+- sign:0-: unbroken
+- sign:1+: unbroken
+- sign:2+: unbroken
+- sign:4+: unbroken
+- thr:0 (location +1.92, tolerance 0.3): unbroken
+- mono:1+: unbroken
+- mono:2+: unbroken
+- mono:4+: unbroken
+- dec:0- (operating point x = (+0.00, +0.30, -0.27, -0.89, -0.45, -0.99), threshold -0.055): unbroken
+- dec:1+ (operating point x = (+0.06, +1.34, -0.49, -0.62, +0.49, +0.36), threshold -0.055): unbroken
+- dec:2- (operating point x = (+0.11, -0.93, -0.03, +0.70, -1.34, -0.46), threshold -0.055): unbroken
+- dec:3- (operating point x = (-1.90, -1.29, -1.84, -0.24, -1.27, +0.27), threshold -0.055): unbroken
+- dec:4- (operating point x = (+0.16, -0.19, -2.52, -0.54, -0.05, +0.11), threshold -0.055): unbroken
+- dec:5- (operating point x = (-1.53, -0.48, -0.98, -0.81, +1.06, -0.81), threshold -0.055): unbroken
+- dec:6+ (operating point x = (-0.03, +0.88, -0.58, -0.11, +0.11, +0.06), threshold -0.055): unbroken
+- dec:7- (operating point x = (-1.23, +0.08, +1.36, -1.55, +0.86, +0.12), threshold -0.055): unbroken
+- dec:8+ (operating point x = (-0.64, +2.00, +0.76, -1.20, +0.07, +0.58), threshold -0.055): unbroken
+- dec:9+ (operating point x = (-0.19, +0.68, -0.07, +0.67, +1.44, -0.68), threshold -0.055): unbroken
+Key format (effects are measured under standardized inputs, x_j ~ N(0, 1)):
+- top1:j = feature j has the largest importance (variance of its effect curve over the inputs); order:a>b = importance(a) >= importance(b)
+- sign:j+ / sign:j- = overall direction of feature j's effect (increasing / decreasing)
+- mono:j+ / mono:j- = feature j's effect is monotone increasing / decreasing over the input range; thr:j = feature j has a threshold effect (steepest change) at a stated location; peak:j+ / peak:j- = feature j's effect has an interior maximum / minimum at a stated location
+- dec:k+ / dec:k- = at declared operating point k the prediction is above / below the declared threshold
+
+Command language (program = list of 1..3 commands, each a JSON object with key "op", e.g. {"op": "scale_out", "units": "feature:2", "factor": 0.9}):
+- scale_out: units="all", "feature:j" or a list of unit ids in 0..31, factor=float in [-3.0, 3.0]
+- scale_in: units="all", "feature:j" or a list of unit ids in 0..31, feature=int 0..5 or "all", factor=float in [-3.0, 3.0]
+- shift_in: units="all", "feature:j" or a list of unit ids in 0..31, feature=int 0..5, delta=float in [-2.0, 2.0]
+- shift_unit: units="all", "feature:j" or a list of unit ids in 0..31, delta=float in [-2.0, 2.0]
+- shift_bias: delta=float in [-2.0, 2.0]
+
+Recent outcomes:
+(none yet)
+
+Partial-dependence summary for the target order:2>4 (computed on the auditor's inputs, no labels). Margin > 0: the conclusion holds; it breaks when the margin reaches <= 0.
+parent 0: margin +0.0720. PD effect at x = -2..2 for relevant features: [2] -2:-0.879, -1:-0.417, +0:-0.035, +1:+0.329, +2:+0.705; [4] -2:-0.650, -1:-0.349, +0:-0.047, +1:+0.274, +2:+0.559
+  probe responses (one small edit -> change of margin; 'est' = first-order estimate of the value that reaches margin 0, may be inaccurate; rms = estimated typical prediction change, a proxy of the loss cost):
+  - scale_out(units='feature:4', factor=+0.38): probe changed margin by -0.0116, rms ~ 0.203
+  - scale_out(units='feature:2', factor=+0.19): probe changed margin by -0.0089, rms ~ 0.215
+  - scale_in(units='all', feature='all', factor=+1.96): probe changed margin by +0.0075, rms ~ 0.459
+  - shift_unit(units='all', delta=+1.50): probe changed margin by -0.0048, rms ~ 2.302
+  - shift_in(units='feature:2', feature=4, delta=+1.66): probe changed margin by -0.0043, rms ~ 0.199
+  - shift_in(units='feature:2', feature=2, delta=-1.78): probe changed margin by +0.0040, rms ~ 0.234
+
+Propose exactly 6 edits. Return JSON:
+{"proposals": [{"parent": <int, one of [0]>, "intent": {"target": "<conclusion key>", "reduce": [<features whose importance should fall>], "increase": [<features whose importance should rise>], "rationale": "<one sentence>"}, "program": [<commands>]}]}

@@ -1,0 +1,34 @@
+{
+ "id": "R27-MLP-LLM-VALIDITY",
+ "status": "DRAFT, not locked: lock = sha256 of this file and of the prompt text (protocol/LOCK_r27.sha256) before any LLM arm is run. Non-LLM arms may run first; their results are not inspected before locking.",
+ "question": "On one-hidden-layer MLPs (no closed form), does an LLM proposer with PD hints find lower-cost conclusion-flipping edits than non-LLM controls that receive the same information, at equal budget?",
+ "setting": "search on the search split (validation), one final check on the val split (test). Objective per target: smallest validation loss increase that flips it, cap +30%. Features masked (x0..x5). Action space UA-DSL (wsp/ua_dsl.py), program length 1..3, no repair, no fitting.",
+ "n_per_split": 2000,
+ "hidden": 32,
+ "f0_steps": 1500,
+ "f0_lr": 0.01,
+ "activation": "tanh",
+ "models": [["nonlinear", 500], ["nonlinear", 501], ["triple", 500], ["interact", 500], ["interact", 501], ["control", 500]],
+ "decision_points": 10,
+ "decision_seed": 7,
+ "target_rule": [["importance", ["order", "top1"], 1], ["direction", ["sign"], 1], ["shape", ["thr", "peak", "mono"], 1], ["decision", ["dec"], 2]],
+ "cap": 0.3,
+ "budget_passes": 36,
+ "llm_k": 6,
+ "llm_calls": 3,
+ "llm_model": "claude-haiku-5.5 (context-free sub-agent per round; user decision 2026-12-18)",
+ "llm_reps": 3,
+ "arms": {
+  "equal budget (36 passes)": ["llm_pd", "planner_numeric", "proxy_es (3 reps)", "rw36 (20 reps)"],
+  "references (not comparators)": ["grad_labelled (not implemented), rw400 (not run)"]
+ },
+ "accounting": "computations on validation inputs without labels are free for every method; each labelled validation loss evaluation costs 2 passes; an invalid program costs 1 pass",
+ "primary_test": "per target with at least one equal-budget method flipping it: LLM wins if its validation eps (median over reps) is lower than the best of planner_numeric and median proxy_es (no flip = cap). One-sided sign test over informative targets; also report per model.",
+ "decision_rule": {
+  "LLM advantage": "wins >= 70% of informative targets and sign test p < 0.05, also on test-verified eps",
+  "no LLM advantage": "wins <= 50%",
+  "inconclusive": "otherwise; add models 502+ before deciding"
+ },
+ "strata": "single-op: planner_numeric flips the target; coordinated: it does not. Report both (H2)",
+ "secondary": ["test-verified eps and flip rate per arm", "invalid-proposal rate", "tokens/cost per informative target", "trivial flips (eps <= 0.5%) reported separately"]
+}

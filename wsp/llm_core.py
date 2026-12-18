@@ -35,7 +35,8 @@ MIN_SYSTEM = ("You audit a trained model by editing its weights and activation f
               "Reply with a single JSON object and nothing else.")
 
 
-def build_prompt(state, describe, model_doc, names, k, eps, max_feedback=12, objective="eps", extra=None):
+def build_prompt(state, describe, model_doc, names, k, eps, max_feedback=12, objective="eps", extra=None,
+                 example='{"op": "scale_shape", "feature": 2, "factor": 0.9}'):
     target = state.target
     text = getattr(state, "conclusion_text", {})
     concl = "\n".join(f"- {text.get(c, c)}: {'BROKEN' if c in state.broken else 'unbroken'}" + ("   <- TARGET" if c == target else "")
@@ -73,7 +74,7 @@ Conclusions of the reference model:
 Key format (effects are measured under standardized inputs, x_j ~ N(0, 1)):
 {getattr(state, "key_doc", "")}
 
-Command language (program = list of 1..3 commands, each a JSON object with key "op", e.g. {{"op": "scale_shape", "feature": 2, "factor": 0.9}}):
+Command language (program = list of 1..3 commands, each a JSON object with key "op", e.g. {example}):
 {_ops_text(state.ops)}
 
 Recent outcomes:
@@ -86,10 +87,10 @@ Propose exactly {k} edits. Return JSON:
     return SYSTEM.format(eps=100 * eps, goal=goal), user
 
 
-def make_propose(client, describe, model_doc, names, k, eps, log=None, objective="eps", extra=None):
+def make_propose(client, describe, model_doc, names, k, eps, log=None, objective="eps", extra=None, **kw):
     """Returns propose(state, rng) for core.run_search. log: list collecting intents."""
     def propose(state, rng):
-        system, user = build_prompt(state, describe, model_doc, names, k, eps, objective=objective, extra=extra)
+        system, user = build_prompt(state, describe, model_doc, names, k, eps, objective=objective, extra=extra, **kw)
         items = llm.parse(client(system, user), len(state.archive))
         if log is not None:
             log.extend({"intent": it[2], "program": it[1]} for it in items)

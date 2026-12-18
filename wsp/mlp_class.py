@@ -146,3 +146,12 @@ class MLPClass(core.ModelClass):
 
 
 CLASSES = {"mlp": MLPClass}
+
+
+def mlp_doc(activation="tanh"):
+    return (f"Model: one-hidden-layer MLP, f(x) = b0 + sum_u v_u * {activation}(W_u . x + c_u); inputs are standardized "
+            "(mean 0, sd 1). Units are chosen by a selector: \"all\", \"feature:j\" (units that mainly read feature j) or a "
+            "list of unit ids. Edits change weights only; nothing is trained or fitted.")
+
+
+UA_EXAMPLE = '{"op": "scale_out", "units": "feature:2", "factor": 0.9}'

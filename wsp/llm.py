@@ -6,7 +6,12 @@ measured feedback). It returns edit programs with a declared intent. Programs ar
 validated by the DSL; nothing it writes is executed as code. The API key is read
 from the environment and never logged.
 """
-import fcntl, json, os, re, time, urllib.error, urllib.request
+import json, os, re, time, urllib.error, urllib.request
+try:
+    import fcntl      # POSIX only; used by the API client's call lock
+except ImportError:
+    import types
+    fcntl = types.SimpleNamespace(LOCK_EX=0, LOCK_UN=0, flock=lambda *a: None)   # no cross-process lock on Windows
 import numpy as np
 from . import nam, nam_dsl
 

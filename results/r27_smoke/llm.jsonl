@@ -1,0 +1,2 @@
+{"id": "nonlinear_500_order2gt4", "arm": "llm_pd", "rep": 0, "valid_eps": 0.24070325814112037, "proposals": 18, "invalid": 0, "passed": 11, "calls": 3, "test_eps": 0.25298971824835426, "test_flip": true}
+{"id": "nonlinear_500_dec7m", "arm": "llm_pd", "rep": 0, "valid_eps": 0.23697888779491794, "proposals": 18, "invalid": 0, "passed": 6, "calls": 3, "test_eps": 0.28497673920201727, "test_flip": true}

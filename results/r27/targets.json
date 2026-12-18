@@ -1,0 +1,182 @@
+[
+ {
+  "id": "nonlinear_500_order2gt4",
+  "family": "importance",
+  "type": "order",
+  "margin": 0.3923877794336006
+ },
+ {
+  "id": "nonlinear_500_sign0m",
+  "family": "direction",
+  "type": "sign",
+  "margin": 0.7104154150304018
+ },
+ {
+  "id": "nonlinear_500_thr0",
+  "family": "shape",
+  "type": "thr",
+  "margin": 0.022374554742808694
+ },
+ {
+  "id": "nonlinear_500_dec7m",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.2509778647593509
+ },
+ {
+  "id": "nonlinear_500_dec0m",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.2848126838736923
+ },
+ {
+  "id": "nonlinear_501_order0gt4",
+  "family": "importance",
+  "type": "order",
+  "margin": 0.28414559875196876
+ },
+ {
+  "id": "nonlinear_501_sign0p",
+  "family": "direction",
+  "type": "sign",
+  "margin": 0.879247024720331
+ },
+ {
+  "id": "nonlinear_501_mono2p",
+  "family": "shape",
+  "type": "mono",
+  "margin": 0.12956415671254104
+ },
+ {
+  "id": "nonlinear_501_dec0p",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.07027406938849409
+ },
+ {
+  "id": "nonlinear_501_dec7p",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.3422786141244745
+ },
+ {
+  "id": "triple_500_order4gt0",
+  "family": "importance",
+  "type": "order",
+  "margin": 0.6357718498332003
+ },
+ {
+  "id": "triple_500_sign0p",
+  "family": "direction",
+  "type": "sign",
+  "margin": 0.9363104069307943
+ },
+ {
+  "id": "triple_500_thr0",
+  "family": "shape",
+  "type": "thr",
+  "margin": 0.21262440456822684
+ },
+ {
+  "id": "triple_500_dec7m",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.31540395608972105
+ },
+ {
+  "id": "triple_500_dec0m",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.35732587567597984
+ },
+ {
+  "id": "interact_500_top10",
+  "family": "importance",
+  "type": "top1",
+  "margin": 0.10923785565070565
+ },
+ {
+  "id": "interact_500_sign2p",
+  "family": "direction",
+  "type": "sign",
+  "margin": 0.3632233153560799
+ },
+ {
+  "id": "interact_500_mono3p",
+  "family": "shape",
+  "type": "mono",
+  "margin": 0.8115360353177129
+ },
+ {
+  "id": "interact_500_dec6p",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.15602179851655162
+ },
+ {
+  "id": "interact_500_dec2m",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.25862397188757025
+ },
+ {
+  "id": "interact_501_order1gt2",
+  "family": "importance",
+  "type": "order",
+  "margin": 0.7573624963674445
+ },
+ {
+  "id": "interact_501_sign2p",
+  "family": "direction",
+  "type": "sign",
+  "margin": 0.3858460109969361
+ },
+ {
+  "id": "interact_501_peak2m",
+  "family": "shape",
+  "type": "peak",
+  "margin": 0.08887796567686634
+ },
+ {
+  "id": "interact_501_dec0m",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.12017818081433215
+ },
+ {
+  "id": "interact_501_dec6p",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.12119619866416756
+ },
+ {
+  "id": "control_500_top10",
+  "family": "importance",
+  "type": "top1",
+  "margin": 0.4465791160564082
+ },
+ {
+  "id": "control_500_sign0p",
+  "family": "direction",
+  "type": "sign",
+  "margin": 0.691276739270784
+ },
+ {
+  "id": "control_500_mono2p",
+  "family": "shape",
+  "type": "mono",
+  "margin": 0.9013663779746159
+ },
+ {
+  "id": "control_500_dec0p",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.1925834858899841
+ },
+ {
+  "id": "control_500_dec8p",
+  "family": "decision",
+  "type": "dec",
+  "margin": 0.27691653315185577
+ }
+]
