@@ -74,3 +74,6 @@
 
 ## 2026-12-18 - Unified action space
 - R27 design: replaced the class-specific 15-op NAM DSL by a class-independent UA-DSL (scale_out, scale_in, shift_in, shift_unit, shift_bias; swap_act ablation only) over a common unit view; program length L is a pre-registered variable (primary 3, ablation 1/5). Old-DSL results (R16-R25) stay labelled. Not implemented or locked.
+
+## 2026-12-18 - UA-DSL implemented
+- wsp/ua_dsl.py + tests/test_ua_dsl.py (8 tests pass): common unit view for NAM and MLP, 5 ops, selectors all/feature:j/ids, validation, random programs, search-space count. Reproduces the 11 old NAM ops it subsumes to 1e-12 (scale_in with feature=all scales w_u and c_u, so sharpen/smooth are exact). MLP selector feature:j = units with argmax|W_uj| = j (provisional). Not yet: MLPClass adapter (sup_diff, importance, describe), hints, benchmarks. Existing failures unrelated to this change: test_classes needs POSIX resource module (Windows), test_core oracle.head_diameter missing.
