@@ -68,3 +68,6 @@
 
 ## 2026-12-18 - Supervisor-Skills installed
 - Copied skills to .github/skills; ran tech-paper-template after idea-evaluator (research/TECH_PAPER_SKELETON_2026-12-18.md). Contribution 3 (LLM planner) is unsupported until the equal-information baseline test; R21-R25 artifacts are not in this repo.
+
+## 2026-12-18 - R26/R27 designs
+- R26 (haiku 5.5 model robustness of R25) and R27 (LLM validity on MLP, where no closed form exists; numeric non-LLM planners as decisive controls) designed, not run, not locked. R25 results are not in this repo, so no per-type breakdown yet; R24 (4 targets, NAM) is the only LLM-vs-random evidence. MLPClass, MLP DSL and numeric hints still to implement (wsp/mlp.py only has the numpy model).

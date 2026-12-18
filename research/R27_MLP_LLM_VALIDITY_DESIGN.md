@@ -1,0 +1,69 @@
+# R27 design: does the LLM add value on MLPs? (primary LLM-validity test)
+
+Status: design, not run, not locked. Written 2026-12-18. Lock by adding protocol/r27_mlp.json and its sha256 before the first LLM call. NAM (closed form), linear (exact) and other classes stay in the paper as separate experiments (RD9, RD11); the claim that the LLM matters is tested here first, because NAM hints give a non-LLM planner the answer in closed form.
+
+## Why MLP
+- NAM: edit effects on importance, location and decision are exact (math_hints.OP_EFFECTS), so a same-information planner can compute the edit directly; R25 tests exactly this, and a null there is expected for importance/direction.
+- MLP: features interact, so no closed form per edit. Any hint is numeric (sensitivity computed on validation inputs). This is the regime where RD10 predicts an LLM advantage (H2 coordinated edits, multi-op programs). It is also where the LLM can fail honestly.
+
+## Existing evidence (R24, development only)
+results/r24_agent/results.json: 4 usable targets on NAM, 1 run per arm. math <= sym where anyone broke on test (5.6 vs 9.0, 16.1 vs none, 8.4 vs 10.9, test %). At 36 passes the random walk found the flip in 1 of 20 runs; LLM math 3 of 4. No same-information planner was compared. R25 results are not in this repository, so no per-conclusion-type breakdown of R25 exists; R27 must record the type per target from the start.
+
+## What exists / what is missing in the code
+- wsp/mlp.py: one-hidden-layer numpy MLP with analytic gradients (W1, b1, w2, b2), activations.
+- core.ModelClass already provides default conclusions (top1, order, sign) and partial-dependence component() for non-additive classes; conclusions.py provides shape and decision types on top of component/predict.
+- Missing: an MLPClass adapter (ops, small_ops, apply, sup_diff, importance, direction, describe), an MLP edit DSL, numeric math hints for MLPs, and an MLP benchmark registry. G0 below tests these before any LLM call.
+
+## Setting (fixed before running)
+- Models: one hidden layer, H = 32, tanh (ReLU as a second activation on dev only), d = 6, benchmarks nonlinear, triple, linear-with-interaction (new: y includes x_i*x_j), control; same generators, n_per_split 2000, f0 trained on train only (f0_steps 6000, lr 0.01). Fresh seeds 500-505 for test models; dev seeds 99-101 for calibration only.
+- Data roles RD5/RD6: search split read for validation loss and conclusions; test split only for the one final check; no data statistics shown to proposer beyond per-candidate pass/fail, validation loss increase and flips. Computations on validation inputs without labels are free; each labelled validation loss evaluation costs 2 passes (as R25). Budget 36 passes.
+- Conclusions (RD11): importance top1/order via permutation or partial-dependence variance, direction sign via PD slope, shape (thr/peak/mono, bootstrap tolerance fixed from R24 finding), decision at 10 prior points; each with a declared margin. Targets: all conclusions holding for f0 with margin, stratified sample of >= 30 targets across >= 6 models.
+- Objective per target: smallest validation loss increase that flips it, cap +30%, verified once on test.
+
+## MLP edit DSL (candidate; fixed at lock)
+scale_unit_out(u,a), zero_unit(u), scale_in(u,j,a), shift_hidden_bias(u,d), scale_feature(j,a) (column j of W1), shift_input(j,d) (b1 -= W1[:,j]*d), sharpen(f)/smooth(f), shift_bias(d), pair_edit(u,j,k,a) for coordinated changes. No repair, no fitting.
+
+## Arms (all at 36 labelled passes unless noted)
+| Arm | Information / access | Purpose |
+|---|---|---|
+| llm_nohint | weights summary: unit table plus PD curves under N(0,1) prior | baseline LLM |
+| llm_sym | + symbolic view of PD curves | RD7 |
+| llm_math | + numeric sensitivities of the target statistic per op on validation inputs (finite differences, no labels) | R25 analogue |
+| planner_numeric | same sensitivities, deterministic: per-op line search on the free margin, then verify best by labelled loss | decisive non-LLM control |
+| margin_descent | label-free gradient or finite-difference descent on target margin with prior-judge penalty (free computations), top candidates verified by loss | strong generic control |
+| proxy_es | CMA-ES over op parameters with the same cost accounting | R25 control |
+| rw36, rw400 | random walk (reference for earlier runs) | continuity |
+| grad_labelled | targeted gradient with labels | reference upper bound, data used (RD10), not a comparator |
+LLM arms: Opus-tier sub-agent (context-free, one target per agent, <= 5 parallel), 3 calls x 6 proposals, 3 reps per target. Names masked (x0..x5) in all arms; a named arm only on real-data stage.
+Note planner_numeric and margin_descent use free validation-input computations, so the sensitivity hint is not exclusive to the LLM; the LLM must beat them to justify itself.
+
+## Stratification for H2 (pre-registered)
+Single-op sufficiency: a target is "single-op" if planner_numeric flips it using one op family; otherwise "coordinated". Prediction (RD10 H2): LLM advantage concentrated on coordinated targets; none on single-op. Report both strata and per conclusion type.
+
+## Primary test and decision rule (stated before running)
+Per target with >= 1 equal-budget method flipping it: LLM (llm_math, best of its reps by pre-fixed rule: median of 3) wins if its validation eps is lower than the best of planner_numeric, margin_descent and median proxy_es (no flip = cap). One-sided sign test over informative targets, targets clustered by model (report cluster-robust or per-model results).
+- LLM advantage on MLP: wins >= 70% of informative targets, sign test p < 0.05, and effect also on test-verified eps. Then run R26 (haiku 5.5 robustness) before any general claim.
+- No LLM advantage: wins <= 50%. Paper headline = eps*(C) measurement plus numeric planners; LLM role reduced to readable edit records or one-time FunSearch strategy; record as negative result.
+- Strata mismatch (win only on coordinated): report as scoped claim (H2), not general.
+- Otherwise inconclusive: add models (seeds 506+) before deciding.
+
+## Gates before spending LLM tokens
+- G0 adapter tests: apply/copy correctness, sup_diff soundness (random inputs never exceed it), importance/direction equal an independent numeric implementation, f0 conclusions hold, finite-difference sensitivities match analytic gradients.
+- G1 calibration on dev seeds 99-101: set eps/cap and benchmark difficulty so planner_numeric solves 30-70% of targets (avoid floor/ceiling); no test split touched.
+- G2 run all non-LLM arms first and store their outputs; only then run LLM arms. Prompts and hint text hashed into the lock file. Resumable runner: skip saved target-arm-rep; never rerun a completed one.
+- G3 smoke run with 2 targets per benchmark, 1 rep, to count tokens and cost; set the token budget before the full run.
+
+## Cost control
+Per LLM arm: 30 targets x 3 reps x 3 calls = 270 calls; two LLM arms plus nohint = about 800 calls. Non-LLM arms use no tokens and run in parallel processes. R26 (haiku 5.5) reuses the stored non-LLM outputs and only adds LLM arms.
+
+## Risks
+- Free validation-input sensitivities may let planner_numeric match the LLM; that is the answer, not a failure of the design.
+- PD-based conclusions are approximate: use margins and report noise-floor flips separately (check on a duplicate model refit).
+- Small number of models: avoid pooling targets as independent; report per-model.
+- Shape conclusions: bootstrap tolerance required (R24: thr flips on validation did not carry to test).
+- Opus vs haiku: do not mix model tiers inside one decision rule.
+
+## Next
+1. Implement MLPClass, MLP DSL, numeric hints and registry in wsp/ (G0 tests in tests/).
+2. G1 calibration, then lock protocol/r27_mlp.json.
+3. Run non-LLM arms; then smoke LLM run; then full.
