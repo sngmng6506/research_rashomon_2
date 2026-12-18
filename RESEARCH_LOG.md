@@ -71,3 +71,6 @@
 
 ## 2026-12-18 - R26/R27 designs
 - R26 (haiku 5.5 model robustness of R25) and R27 (LLM validity on MLP, where no closed form exists; numeric non-LLM planners as decisive controls) designed, not run, not locked. R25 results are not in this repo, so no per-type breakdown yet; R24 (4 targets, NAM) is the only LLM-vs-random evidence. MLPClass, MLP DSL and numeric hints still to implement (wsp/mlp.py only has the numpy model).
+
+## 2026-12-18 - Unified action space
+- R27 design: replaced the class-specific 15-op NAM DSL by a class-independent UA-DSL (scale_out, scale_in, shift_in, shift_unit, shift_bias; swap_act ablation only) over a common unit view; program length L is a pre-registered variable (primary 3, ablation 1/5). Old-DSL results (R16-R25) stay labelled. Not implemented or locked.
